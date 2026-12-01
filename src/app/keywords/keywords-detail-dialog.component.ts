@@ -15,6 +15,33 @@ export class KeywordsDetailDialogComponent {
   readonly kwDataEntry: { key: string; value: string };
   readonly groupedEntries: Array<Array<{ key: string; value: string } | null>>;
   readonly hasRelatedTransaction: boolean;
+  private readonly fieldDisplayNameMap: Partial<Record<keyof KeywordEntry, string>> = {
+    ApplicationReceiversCode: 'App Receiver Code',
+    ApplicationSendersCode: 'App Sender Code',
+    BatchControlNumber: 'Batch Ctrl #',
+    BillingProviderName: 'Billing Provider',
+    BillingProviderNpi: 'Provider NPI',
+    BillingProvidertaxIdentifier: 'Provider Tax ID',
+    ClaimTotalcharge: 'Claim Charge',
+    ClearinghouseTraceNumber: 'Clearinghouse Trace Number',
+    DestinationFileName: 'Keyword File Name',
+    FileName: 'Source File Name',
+    GroupControlNumber: 'Group Ctrl #',
+    InterchangeControlNumber: 'ICN',
+    InterchangeDateTime: 'Interchange DtTm',
+    InterchangeReceiverID: 'Receiver ID',
+    InterchangeReceiverName: 'Receiver Name',
+    InterchangeSenderID: 'Sender ID',
+    InterchangeSenderIdentifier: 'Sender Identifier',
+    InterchangeSenderName: 'Sender Name',
+    PatientControlNumber: 'Patient Account Number',
+    ProcessDtTm: 'Process DtTm',
+    ReceiptDtTm: 'Receipt DtTm',
+    SessionID: 'Session ID',
+    SubscriberIdentifier: 'Subscriber ID',
+    SubscriberName: 'Subscriber Name',
+    kwData: 'KW Data'
+  };
 
   constructor(
     public dialogRef: MatDialogRef<KeywordsDetailDialogComponent>,
@@ -50,12 +77,12 @@ export class KeywordsDetailDialogComponent {
     ];
 
     const entries = orderedKeys.map((key) => ({
-      key: String(key),
+      key: this.fieldDisplayNameMap[key] ?? String(key),
       value: (this.data?.[key] ?? '') as string
     }));
 
     this.kwDataEntry = {
-      key: 'kwData',
+      key: this.fieldDisplayNameMap.kwData ?? 'KW Data',
       value: this.formatKwData((this.data?.kwData ?? '').toString())
     };
 
@@ -101,7 +128,7 @@ export class KeywordsDetailDialogComponent {
     }
 
     if (andConditions.length === 0) {
-      alert('Neither ClearinghouseTraceNumber nor PatientControlNumber found for this keyword record.');
+      alert('Neither Clearinghouse Trace Number nor Patient Account Number found for this keyword record.');
       return;
     }
 
@@ -124,7 +151,7 @@ export class KeywordsDetailDialogComponent {
           width: '1300px',
           maxWidth: '95vw',
           data: {
-            title: `Related Transaction${traceNumber ? ' - ClearinghouseTraceNumber=' + traceNumber : ''}${sessionId ? ' SessionID=' + sessionId : ''}${patientControlNumber ? ' PatientControlNumber=' + patientControlNumber : ''}`,
+            title: `Related Transaction${traceNumber ? ' - Clearinghouse Trace Number=' + traceNumber : ''}${sessionId ? ' Session ID=' + sessionId : ''}${patientControlNumber ? ' Patient Account Number=' + patientControlNumber : ''}`,
             record: row
           }
         });

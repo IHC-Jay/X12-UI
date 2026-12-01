@@ -60,7 +60,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
     maxCount = ["10", "25", "50", "100", "200"];
     dispositions = ["All", "Processed", "Rejected", "Validation failed"];
 
-    rightClickMenu: string[] = ['Details in Same Window', 'Details in New Tab'] ;
+    rightClickMenu: string[] = ['Details in Same Window', 'Details in New Tab', 'Show Full X12 for CLM'] ;
 
   org: string = `${environment.org}`;
   transactionTypes: string[] = [];
@@ -1590,7 +1590,16 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
 
   this.contextMenuPosition.x = event.clientX + 'px';
   this.contextMenuPosition.y = event.clientY + 'px';
-  let item: Item ={ID: row.ID, rowId: ind, sessionId: row.SessionID, status: row.Status};
+  const clmNum = (row?.ClaimId ?? row?.ClaimSubmitterId ?? row?.ClaimStatusId ?? '').toString().trim();
+  const x12DataParentId = (row?.X12DataParentId ?? '').toString().trim();
+  console.info('[Transaction] Context menu row payload', {
+    rowId: row?.ID,
+    status: row?.Status,
+    sessionId: row?.SessionID,
+    clmNum,
+    x12DataParentId
+  });
+  let item: Item ={ID: row.ID, rowId: ind, sessionId: row.SessionID, status: row.Status, clmNum, x12DataParentId};
   this.contextMenu.menuData = { 'item': item };
   this.contextMenu.menu.focusFirstItem('mouse');
   this.contextMenu.openMenu();
@@ -1604,7 +1613,95 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
       this.transUserFlds += val + ";";
     });
     const jsonString = JSON.stringify(this.formFields);
-    if (menu === 'WorkFlow') {
+    if (menu === 'Show Full X12 for CLM') {
+      const currentTransType = (this.form.controls.transType.value || '').toString().trim();
+      const isFullX12Supported = currentTransType === '837I' || currentTransType === '837P' || currentTransType === '837D';
+
+      if (!isFullX12Supported) {
+        const title = 'Full X12 for CLM';
+        const param: string[] = ['No Implemented', 'NA', title];
+        console.info('[Transaction] Show Full X12 for CLM is not implemented for transaction type', {
+          transactionType: currentTransType,
+          transactionId: item.ID
+        });
+        this.dialog.open(Modalx12Component, {
+          width: '1700px',
+          data: param
+        });
+        return;
+      }
+
+      const clmNum = (item.clmNum || '').toString().trim();
+      const x12DataParentId = (item.x12DataParentId || '').toString().trim();
+      console.info('[Transaction] Show Full X12 for CLM clicked', {
+        transactionId: item.ID,
+        mode: this.form.controls.mode.value,
+        transactionType: currentTransType,
+        clmNum,
+        x12DataParentId
+      });
+
+      if (!clmNum || !x12DataParentId) {
+        console.warn('[Transaction] Missing required values for GetX12ForClm', { clmNum, x12DataParentId });
+        alert('Claim Number or X12 Data Parent ID is missing for this row.');
+        return;
+      }
+
+      this.TransactionService.getX12ForClm(this.form.controls.mode.value, clmNum, x12DataParentId).subscribe({
+        next: (res: any) => {
+          console.info('[Transaction] GetX12ForClm response received', {
+            responseType: typeof res,
+            hasX12: !!(res?.x12Data || res?.X12 || res?.x12 || res?.value || res?.Data),
+            isString: typeof res === 'string'
+          });
+          const x12Raw =
+            (typeof res === 'string' ? res : '')
+            || (res?.x12Data || '').toString()
+            || (res?.X12 || '').toString()
+            || (res?.x12 || '').toString()
+            || (res?.value || '').toString()
+            || (res?.Data || '').toString();
+
+          if (!x12Raw || x12Raw.trim().length === 0) {
+            console.warn('[Transaction] GetX12ForClm returned empty X12 payload', {
+              transactionId: item.ID,
+              clmNum,
+              x12DataParentId
+            });
+            alert('No X12 data found for this claim.');
+            return;
+          }
+
+          const hasExistingLinefeeds = /\r|\n/.test(x12Raw);
+          const formattedX12 = hasExistingLinefeeds ? x12Raw : x12Raw.replaceAll('~', '~\n');
+          const title = 'Full X12 for CLM: ' + clmNum + ', Parent ID: ' + x12DataParentId;
+          const saveFileName = ('Full-X12-CLM-' + clmNum + '-Parent-' + x12DataParentId + '.txt')
+            .replace(/[\\/:*?"<>|\s]+/g, '_');
+          const param: string[] = [formattedX12, saveFileName, title];
+          console.info('[Transaction] Opening Full X12 modal', {
+            title,
+            x12Length: x12Raw.length,
+            saveFileName,
+            hasExistingLinefeeds
+          });
+
+          this.dialog.open(Modalx12Component, {
+            width: '1700px',
+            data: param
+          });
+        },
+        error: (errorRes) => {
+          console.error('Error fetching full X12 for claim', errorRes);
+          console.error('[Transaction] GetX12ForClm failed', {
+            transactionId: item.ID,
+            clmNum,
+            x12DataParentId,
+            error: errorRes
+          });
+          alert('Error fetching full X12 for claim.');
+        }
+      });
+    } else if (menu === 'WorkFlow') {
       console.log('Item: ' + item.ID + ", " + item.sessionId);
       this.storageService.removeItem("currentTab");
       this.storageService.setItem("currentTab", "Work Flow");
@@ -1693,6 +1790,8 @@ export interface Item {
   rowId: number;
   sessionId: string;
   status?: string;
+  clmNum?: string;
+  x12DataParentId?: string;
 }
 
 export interface customSearchStruct {

@@ -813,6 +813,38 @@ fetchX12Stream(id: string, trans: string, searchTypeString: string, startPos: nu
 
 }
 
+getX12ForClm(mode: string, clmNum: string, x12DataParentId: string) {
+  let url = this.batchTransUrl + 'GetX12ForClm?clmNum=' + encodeURIComponent(clmNum || '') + '&x12DataParentId=' + encodeURIComponent(x12DataParentId || '');
+
+  if (mode === 'RealTime') {
+    url = this.rtTransUrl + 'GetX12ForClm?clmNum=' + encodeURIComponent(clmNum || '') + '&x12DataParentId=' + encodeURIComponent(x12DataParentId || '');
+  }
+
+  console.info('[TransRest] GetX12ForClm request start', { mode, clmNum, x12DataParentId, url });
+  return this.http2
+    .get<any>(url)
+    .pipe(
+      map(responseData => {
+        const x12Candidate =
+          (typeof responseData === 'string' ? responseData : '')
+          || (responseData?.x12Data || '').toString()
+          || (responseData?.X12 || '').toString()
+          || (responseData?.x12 || '').toString()
+          || (responseData?.value || '').toString()
+          || (responseData?.Data || '').toString();
+        console.info('[TransRest] GetX12ForClm response', {
+          responseType: typeof responseData,
+          x12Length: x12Candidate.length
+        });
+        return responseData;
+      }),
+      catchError(errorRes => {
+        console.error('[TransRest] GetX12ForClm failed', { mode, clmNum, x12DataParentId, error: errorRes });
+        return throwError(() => errorRes);
+      })
+    );
+}
+
 openRelated2701Model(trans:string, TrnRefId: string, SubscriberId : string,
   InterchangeSenderID : string,
   InterchangeReceiverID: string,

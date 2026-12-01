@@ -25,21 +25,49 @@ export class ModalHelperService {
     console.log('sorting ....');
   }
 
-  save(x12Data, fileName) {
+  async save(x12Data, fileName) {
     console.log('Saving....');
 
+    const content = x12Data;
+    const contentType = 'text/plain;charset=utf-8';
+    const suggestedName = (fileName || 'x12-data.txt').toString();
 
-      //you can enter your own file name and extension
-      let content = x12Data;
+    const browserWindow = window as any;
+    if (typeof browserWindow.showSaveFilePicker === 'function') {
+      try {
+        const fileHandle = await browserWindow.showSaveFilePicker({
+          suggestedName,
+          startIn: 'downloads',
+          types: [
+            {
+              description: 'Text Files',
+              accept: {
+                'text/plain': ['.txt']
+              }
+            }
+          ]
+        });
 
-      let contentType =  'text/plain';
-
-      var a = document.createElement('a');
-      var file = new Blob([content], {type: contentType});
-      a.href = URL.createObjectURL(file);
-      a.download = fileName;
-      a.click();
+        const writable = await fileHandle.createWritable();
+        await writable.write(new Blob([content], { type: contentType }));
+        await writable.close();
+        return;
+      } catch (error: any) {
+        if (error?.name === 'AbortError') {
+          return;
+        }
+        console.warn('showSaveFilePicker failed, falling back to default browser download', error);
+      }
     }
+
+    const a = document.createElement('a');
+    const file = new Blob([content], { type: contentType });
+    const objectUrl = URL.createObjectURL(file);
+    a.href = objectUrl;
+    a.download = suggestedName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+  }
 
 
 }

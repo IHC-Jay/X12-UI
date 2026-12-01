@@ -163,7 +163,9 @@ export class KeywordsComponent implements OnInit, AfterViewInit, OnDestroy {
       batchControlNumber: [''],
       subscriberName: [''],
       subscriberIdentifier: [''],
-      additionalSearch: ['']
+      patientAccountNumber: [''],
+      clearinghouseTraceNumber: [''],
+      keywordFileName: ['']
     });
   }
 
@@ -298,7 +300,9 @@ export class KeywordsComponent implements OnInit, AfterViewInit, OnDestroy {
       batchControlNumber: '',
       subscriberName: '',
       subscriberIdentifier: '',
-      additionalSearch: ''
+      patientAccountNumber: '',
+      clearinghouseTraceNumber: '',
+      keywordFileName: ''
     });
     this.dataSource.data = [];
     this.canRenderDetails = false;
@@ -348,11 +352,9 @@ export class KeywordsComponent implements OnInit, AfterViewInit, OnDestroy {
     appendEqualsClause('batchControlNumber', 'batchControlNumber');
     appendEqualsClause('subscriberName', 'subscriberName');
     appendEqualsClause('subscriberIdentifier', 'subscriberIdentifier');
-
-    const additionalSearch = (f['additionalSearch']?.value || '').toString().trim();
-    if (additionalSearch) {
-      clauses.push(additionalSearch);
-    }
+    appendEqualsClause('PatientControlNumber', 'patientAccountNumber');
+    appendEqualsClause('ClearinghouseTraceNumber', 'clearinghouseTraceNumber');
+    appendEqualsClause('DestinationFileName', 'keywordFileName');
 
     if (clauses.length > 0) {
       this.paramsList.push('addSql::' + clauses.join(' AND '));
