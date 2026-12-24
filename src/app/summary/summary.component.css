@@ -88,6 +88,29 @@ tr.trans-element-row:not(.tpLinks-expanded-row):active {
   color:navy ;
 }
 
+.active-filter-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.active-filter-label {
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.active-filter-chip {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  border: 1px solid currentColor;
+  background-color: transparent;
+  color: inherit;
+}
+
 /* Summary dark-mode table styling */
 :host-context(body.app-theme-dark) table {
   background-color: #1f2937 !important;

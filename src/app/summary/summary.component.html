@@ -194,6 +194,14 @@
 
             <!-- Transactions -->
             <div style="width:100%;overflow-x:scroll; height: 100%; font-size: small; background-color: ghostwhite;">
+              @if (activeFilterChips.length > 0) {
+                <div class="active-filter-chip-row">
+                  <span class="active-filter-label">Active Filters:</span>
+                  @for (chip of activeFilterChips; track chip) {
+                    <span class="active-filter-chip">{{chip}}</span>
+                  }
+                </div>
+              }
               <div>
                 <mat-label style="font-size: 10px; background-color: ghostwhite;font-weight: bold;">Filter Results: </mat-label>
                 <input style="font-size: 10px; background-color: ghostwhite;" matInput (keyup)="applyFilter($event)" placeholder="Ex. SelectHealth" #input>

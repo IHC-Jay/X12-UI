@@ -99,6 +99,50 @@ tr.trans-element-row:not(.tpLinks-expanded-row):active {
   line-height: normal; /* Ensure text alignment is correct if changing font-size drastically */
 }
 
+.full-x12-loading-indicator {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 10px;
+  font-style: italic;
+}
+
+.results-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.filter-results-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.active-filter-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.active-filter-label {
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.active-filter-chip {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  border: 1px solid currentColor;
+  background-color: transparent;
+  color: inherit;
+}
+
 /* Transaction dark-mode table styling */
 :host-context(body.app-theme-dark) table {
   background-color: #1f2937 !important;

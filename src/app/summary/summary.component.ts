@@ -132,6 +132,7 @@ export class SummaryComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   sumUserFlds = "";
+  activeFilterChips: string[] = [];
   restoredSummarySearchValues: { [key: string]: string } = {};
   sub: Subscription | undefined;
   ngOnDestroy(): void {
@@ -511,6 +512,7 @@ export class SummaryComponent implements OnInit, AfterViewInit, OnDestroy {
 
       this.storage.setItem("sumUserFlds", this.sumUserFlds);
       this.storage.setItem("sumConfig", this.formFields);
+      this.refreshActiveFilterChips();
 
       if(this.form.controls.transType.value === '270')
       {
@@ -695,6 +697,7 @@ clearSearch()
       this.currentRemainingCount = 0;
       this.startX12Id = 1;
       this.lastRowId = 1;
+      this.activeFilterChips = [];
       console.info('clearSearch fields');
     }
 
@@ -726,6 +729,54 @@ resetCustomFields(): void {
       fGrp.controls.newFldValue.markAsUntouched();
     }
   }
+
+  this.refreshActiveFilterChips();
+}
+
+private refreshActiveFilterChips(): void {
+  const chips: string[] = [];
+  const transType = (this.form?.controls?.transType?.value || '').toString().trim();
+  const mode = (this.form?.controls?.mode?.value || '').toString().trim();
+  const disposition = (this.form?.controls?.disposition?.value || '').toString().trim();
+  const rowCount = (this.form?.controls?.rowCnt?.value || '').toString().trim();
+
+  if (transType.length > 0) {
+    chips.push('Transaction: ' + transType);
+  }
+
+  if (mode.length > 0) {
+    chips.push('Mode: ' + mode);
+  }
+
+  if (disposition.length > 0 && disposition !== 'All') {
+    chips.push('Status: ' + disposition);
+  }
+
+  if (rowCount.length > 0) {
+    chips.push('Rows: ' + rowCount);
+  }
+
+  const startDate = (this.formFields?.startDate || '').toString().trim();
+  const startTm = (this.formFields?.startTm || '').toString().trim();
+  const endDate = (this.formFields?.endDate || '').toString().trim();
+  const endTm = (this.formFields?.endTm || '').toString().trim();
+  if (startDate.length > 0 && startTm.length > 0 && endDate.length > 0 && endTm.length > 0) {
+    chips.push('Date/Time: ' + startDate + ' ' + startTm + ' to ' + endDate + ' ' + endTm);
+  }
+
+  const formArr = this.form?.get('additional') as FormArray;
+  if (formArr && formArr.length > 0) {
+    for (let i = 0; i < formArr.length; i++) {
+      const fGrp = formArr.at(i) as FormGroup;
+      const fieldName = (fGrp?.controls?.fld?.value || '').toString().trim();
+      const fieldValue = (fGrp?.controls?.newFldValue?.value || '').toString().trim();
+      if (fieldName.length > 0 && fieldValue.length > 0) {
+        chips.push(fieldName + ': ' + fieldValue);
+      }
+    }
+  }
+
+  this.activeFilterChips = chips;
 }
 
 hasCustomFieldContent(): boolean {

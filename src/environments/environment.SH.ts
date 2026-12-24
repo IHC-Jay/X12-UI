@@ -37,7 +37,7 @@ export const environment = {
   batchProdKwUrl: 'https://itf-webapache-prod.co.ihc.com:8443/EdiRest/Keywords/',
   tpType: 'Provider',
   logo: 'assets/sh_logo.jpg',
-  appVersion: 'SH-2026.12.01.1',
+  appVersion: 'SH-2026.12.24.1',
   x12ValidationBaseUrl: 'http://lp-itfdev04:8585',
   rtRoutes: ["UhinRT","IntermountainHealthcare", "BitBucket", "SDS", "NA"],
   batchRoutes: ["UhinBatch","StLukesBatch","UMRBatch","IntermountainHealthcare", "BitBucket", "SDS", "NA"],

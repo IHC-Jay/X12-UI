@@ -59,6 +59,7 @@ import { TransactionSettingsComponent } from './transaction/transaction-settings
 import { NgMultiSelectDropDownModule } from 'ng-multiselect-dropdown';
 import {MatExpansionModule, MatExpansionPanel} from '@angular/material/expansion';
 import { Modalx12Component } from './transaction/transaction-details/modal/modal-x12.component';
+import { X12LoadingDialogComponent } from './transaction/transaction-details/modal/x12-loading-dialog.component';
 import { ModalHelperService } from './transaction/transaction-details/modal/modal-helper.service';
 
 import {MatBadgeModule} from '@angular/material/badge';
@@ -109,6 +110,7 @@ import { HelpDialogComponent } from './help/help-dialog.component';
         SingleNoteComponent,
         CreateNoteComponent,
         Modalx12Component,
+        X12LoadingDialogComponent,
         TransactionDetailComponent,
         TransactionSettingsComponent,
         SummaryComponent,

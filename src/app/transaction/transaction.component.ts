@@ -23,8 +23,10 @@ import { MatFormField } from '@angular/material/form-field';
 import { catchError, Subscription } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Modalx12Component } from './transaction-details/modal/modal-x12.component';
+import { X12LoadingDialogComponent } from './transaction-details/modal/x12-loading-dialog.component';
 import { parseDays } from '../utils/parseDays';
 import { MatDialog } from '@angular/material/dialog';
+import { MatDialogRef } from '@angular/material/dialog';
 import { DateTimeUtils } from '../utils/date-time.utils';
 
     // =====================
@@ -60,7 +62,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
     maxCount = ["10", "25", "50", "100", "200"];
     dispositions = ["All", "Processed", "Rejected", "Validation failed"];
 
-    rightClickMenu: string[] = ['Details in Same Window', 'Details in New Tab', 'Show Full X12 for CLM'] ;
+    rightClickMenu: string[] = ['View the details in Same Window', 'View the details in New Tab', 'View the Claim as a Full X12'] ;
 
   org: string = `${environment.org}`;
   transactionTypes: string[] = [];
@@ -162,6 +164,9 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
   transUserFlds = "";
   fileName:string="";
   restoredSearchValues: { [key: string]: string } = {};
+  fullX12LoadingRowId: number | null = null;
+  activeFilterChips: string[] = [];
+  private fullX12LoadingDialogRef: MatDialogRef<X12LoadingDialogComponent> | null = null;
 
 
   constructor(
@@ -785,8 +790,62 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
     this.handleSqlParam();
     console.info('onSearchTransactions: after handleSqlParam, paramsList = ', this.paramsList);
     this.saveSessionState();
+    this.refreshActiveFilterChips();
     this.fetchTransactionData();
     this.paginator.pageSize = this.form.controls.rowCnt.value;
+  }
+
+  private refreshActiveFilterChips(): void {
+    const chips: string[] = [];
+    const transType = (this.form?.controls?.transType?.value || '').toString().trim();
+    const mode = (this.form?.controls?.mode?.value || '').toString().trim();
+    const disposition = (this.form?.controls?.disposition?.value || '').toString().trim();
+    const requestId = (this.requestId || '').toString().trim();
+    const fileNameFilter = this.getEffectiveFileNameFilter();
+
+    if (transType.length > 0) {
+      chips.push('Transaction: ' + transType);
+    }
+
+    if (mode.length > 0) {
+      chips.push('Mode: ' + mode);
+    }
+
+    if (disposition.length > 0 && disposition !== 'All') {
+      chips.push('Status: ' + disposition);
+    }
+
+    if (requestId.length > 0) {
+      chips.push('ID: ' + requestId);
+    }
+
+    if (fileNameFilter.length > 0) {
+      chips.push('FileName: ' + fileNameFilter);
+    }
+
+    const formArr = this.form?.get('additional') as FormArray;
+    if (formArr && formArr.length > 0) {
+      for (let i = 0; i < formArr.length; i++) {
+        const fGrp = formArr.at(i) as FormGroup;
+        const fieldName = (fGrp?.controls?.fld?.value || '').toString().trim();
+        const fieldValue = (fGrp?.controls?.newFldValue?.value || '').toString().trim();
+        if (fieldName.length > 0 && fieldValue.length > 0) {
+          chips.push(fieldName + ': ' + fieldValue);
+        }
+      }
+    }
+
+    if (fileNameFilter.length === 0) {
+      const startDate = (this.formFields?.startDate || '').toString().trim();
+      const startTm = (this.formFields?.startTm || '').toString().trim();
+      const endDate = (this.formFields?.endDate || '').toString().trim();
+      const endTm = (this.formFields?.endTm || '').toString().trim();
+      if (startDate.length > 0 && startTm.length > 0 && endDate.length > 0 && endTm.length > 0) {
+        chips.push('Date/Time: ' + startDate + ' ' + startTm + ' to ' + endDate + ' ' + endTm);
+      }
+    }
+
+    this.activeFilterChips = chips;
   }
 
   // --- onSearchTransactions helpers ---
@@ -1084,7 +1143,9 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
         const loadedRows = this.dataSource.data.length;
         const virtualLength = (this.currentPageIndex * currentPageSize) + loadedRows + (this.hasMoreResults ? 1 : 0);
         this.pageLength = Math.max(virtualLength, loadedRows);
-        this.tryFetchTotalCountInBackground(res);
+        if (this.hasMoreResults) {
+          this.tryFetchTotalCountInBackground(res);
+        }
       }
     } else {
       this.dataSource.data = Array.isArray(res) ? res : [];
@@ -1181,6 +1242,7 @@ clearSearch()
       this.searchTransaction = false;
       this.initialTotalCount = 0;
       this.currentRemainingCount = 0;
+      this.activeFilterChips = [];
 
       console.info('clearSearch fields');
     }
@@ -1573,25 +1635,39 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
 
   if (row.Status === 'Processed')
   {
-     if(this.rightClickMenu.indexOf('WorkFlow') >= 0)
+        if(this.rightClickMenu.indexOf('View WorkFlow') >= 0)
      {
-        console.log('Remove WorkFlow from rightClickMenu: ' + this.rightClickMenu.indexOf('WorkFlow') );
-        this.rightClickMenu.splice(this.rightClickMenu.indexOf('WorkFlow'),1);
+          console.log('Remove View WorkFlow from rightClickMenu: ' + this.rightClickMenu.indexOf('View WorkFlow') );
+          this.rightClickMenu.splice(this.rightClickMenu.indexOf('View WorkFlow'),1);
      }
   }
   else
   {
-    if(this.rightClickMenu.indexOf('WorkFlow') < 0)
+       if(this.rightClickMenu.indexOf('View WorkFlow') < 0)
      {
-        this.rightClickMenu.push('WorkFlow');
+          this.rightClickMenu.push('View WorkFlow');
      }
   }
 
 
   this.contextMenuPosition.x = event.clientX + 'px';
   this.contextMenuPosition.y = event.clientY + 'px';
-  const clmNum = (row?.ClaimId ?? row?.ClaimSubmitterId ?? row?.ClaimStatusId ?? '').toString().trim();
-  const x12DataParentId = (row?.X12DataParentId ?? '').toString().trim();
+  const clmNum = (
+    row?.ClaimId
+    ?? row?.ClaimSubmitterId
+    ?? row?.PatientControlNumber
+    ?? row?.ClaimControlNumber
+    ?? row?.ClmNum
+    ?? ''
+  ).toString().trim();
+  const rawX12DataParentId = (
+    row?.X12DataParentId
+    ?? row?.x12DataParentId
+    ?? row?.ParentId
+    ?? row?.X12ParentId
+    ?? ''
+  ).toString().trim();
+  const x12DataParentId = this.normalizeX12DataParentId(rawX12DataParentId);
   console.info('[Transaction] Context menu row payload', {
     rowId: row?.ID,
     status: row?.Status,
@@ -1613,14 +1689,14 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
       this.transUserFlds += val + ";";
     });
     const jsonString = JSON.stringify(this.formFields);
-    if (menu === 'Show Full X12 for CLM') {
+    if (menu === 'View the Claim as a Full X12') {
       const currentTransType = (this.form.controls.transType.value || '').toString().trim();
-      const isFullX12Supported = currentTransType === '837I' || currentTransType === '837P' || currentTransType === '837D';
+      const isFullX12Supported = this.isFullX12SupportedForCurrentTransactionType();
 
       if (!isFullX12Supported) {
         const title = 'Full X12 for CLM';
         const param: string[] = ['No Implemented', 'NA', title];
-        console.info('[Transaction] Show Full X12 for CLM is not implemented for transaction type', {
+        console.info('[Transaction] View the Claim as a Full X12 is not implemented for transaction type', {
           transactionType: currentTransType,
           transactionId: item.ID
         });
@@ -1633,7 +1709,7 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
 
       const clmNum = (item.clmNum || '').toString().trim();
       const x12DataParentId = (item.x12DataParentId || '').toString().trim();
-      console.info('[Transaction] Show Full X12 for CLM clicked', {
+      console.info('[Transaction] View the Claim as a Full X12 clicked', {
         transactionId: item.ID,
         mode: this.form.controls.mode.value,
         transactionType: currentTransType,
@@ -1647,7 +1723,10 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
         return;
       }
 
-      this.TransactionService.getX12ForClm(this.form.controls.mode.value, clmNum, x12DataParentId).subscribe({
+      this.fullX12LoadingRowId = item.ID;
+      this.openFullX12LoadingDialog(clmNum, x12DataParentId);
+      this.TransactionService.getX12ForClm(this.form.controls.mode.value, clmNum, x12DataParentId)
+        .subscribe({
         next: (res: any) => {
           console.info('[Transaction] GetX12ForClm response received', {
             responseType: typeof res,
@@ -1668,27 +1747,15 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
               clmNum,
               x12DataParentId
             });
+            this.fullX12LoadingRowId = null;
+            this.closeFullX12LoadingDialog();
             alert('No X12 data found for this claim.');
             return;
           }
 
-          const hasExistingLinefeeds = /\r|\n/.test(x12Raw);
-          const formattedX12 = hasExistingLinefeeds ? x12Raw : x12Raw.replaceAll('~', '~\n');
-          const title = 'Full X12 for CLM: ' + clmNum + ', Parent ID: ' + x12DataParentId;
-          const saveFileName = ('Full-X12-CLM-' + clmNum + '-Parent-' + x12DataParentId + '.txt')
-            .replace(/[\\/:*?"<>|\s]+/g, '_');
-          const param: string[] = [formattedX12, saveFileName, title];
-          console.info('[Transaction] Opening Full X12 modal', {
-            title,
-            x12Length: x12Raw.length,
-            saveFileName,
-            hasExistingLinefeeds
-          });
-
-          this.dialog.open(Modalx12Component, {
-            width: '1700px',
-            data: param
-          });
+          this.openFullX12Modal(clmNum, x12DataParentId, x12Raw);
+          this.fullX12LoadingRowId = null;
+          this.closeFullX12LoadingDialog();
         },
         error: (errorRes) => {
           console.error('Error fetching full X12 for claim', errorRes);
@@ -1698,10 +1765,12 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
             x12DataParentId,
             error: errorRes
           });
+          this.fullX12LoadingRowId = null;
+          this.closeFullX12LoadingDialog();
           alert('Error fetching full X12 for claim.');
         }
       });
-    } else if (menu === 'WorkFlow') {
+    } else if (menu === 'View WorkFlow') {
       console.log('Item: ' + item.ID + ", " + item.sessionId);
       this.storageService.removeItem("currentTab");
       this.storageService.setItem("currentTab", "Work Flow");
@@ -1719,7 +1788,7 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
       if (newTab) {
         newTab.opener = null;
       }
-    } else if (menu === 'Details in Same Window') {
+    } else if (menu === 'View the details in Same Window') {
       this.transUserFlds += ";sameWindow::true";
       this.router.navigate(["/transaction/transaction-details/"],
         {
@@ -1756,6 +1825,78 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
         newTab.opener = null;
       }
     }
+  }
+
+  private isFullX12SupportedForCurrentTransactionType(): boolean {
+    const currentTransType = (this.form?.controls?.transType?.value || '').toString().trim();
+    return currentTransType === '837I' || currentTransType === '837P' || currentTransType === '837D';
+  }
+
+  private openFullX12Modal(clmNum: string, x12DataParentId: string, x12Raw: string): void {
+    const hasExistingLinefeeds = /\r|\n/.test(x12Raw);
+    const formattedX12 = hasExistingLinefeeds ? x12Raw : x12Raw.replaceAll('~', '~\n');
+    const title = 'Full X12 for CLM: ' + clmNum + ', Parent ID: ' + x12DataParentId;
+    const saveFileName = ('Full-X12-CLM-' + clmNum + '-Parent-' + x12DataParentId + '.txt')
+      .replace(/[\\/:*?"<>|\s]+/g, '_');
+    const param: string[] = [formattedX12, saveFileName, title];
+    console.info('[Transaction] Opening Full X12 modal', {
+      title,
+      x12Length: x12Raw.length,
+      saveFileName,
+      hasExistingLinefeeds
+    });
+
+    this.dialog.open(Modalx12Component, {
+      width: '1700px',
+      data: param
+    });
+  }
+
+  private openFullX12LoadingDialog(clmNum: string, x12DataParentId: string): void {
+    this.closeFullX12LoadingDialog();
+    this.fullX12LoadingDialogRef = this.dialog.open(X12LoadingDialogComponent, {
+      width: '520px',
+      disableClose: true,
+      data: {
+        title: 'Loading Full X12',
+        message: 'Creating X12 for CLM ' + clmNum + ' from Parent ID: ' + x12DataParentId
+      }
+    });
+  }
+
+  private closeFullX12LoadingDialog(): void {
+    if (this.fullX12LoadingDialogRef) {
+      this.fullX12LoadingDialogRef.close();
+      this.fullX12LoadingDialogRef = null;
+    }
+  }
+
+  private normalizeX12DataParentId(rawParentId: string): string {
+    const value = (rawParentId || '').toString().trim();
+    if (!value) {
+      return '';
+    }
+
+    const numericPrefixMatch = value.match(/^(\d+):\d+$/);
+    if (numericPrefixMatch && numericPrefixMatch[1]) {
+      return numericPrefixMatch[1];
+    }
+
+    return value;
+  }
+
+  isContextMenuItemDisabled(menu: string): boolean {
+    if (menu === 'View the Claim as a Full X12') {
+      return !this.isFullX12SupportedForCurrentTransactionType();
+    }
+    return false;
+  }
+
+  getContextMenuItemTooltip(menu: string): string {
+    if (menu === 'View the Claim as a Full X12' && !this.isFullX12SupportedForCurrentTransactionType()) {
+      return 'Available only for 837I, 837P, and 837D';
+    }
+    return '';
   }
 
 

@@ -190,18 +190,32 @@
 
             <!-- Transactions -->
             <div style="width:100%;overflow-x:scroll; height: 100%; font-size: small; background-color: ghostwhite;">
-              <div>
-                <mat-label style="font-size: 10px; background-color: ghostwhite;font-weight: bold;">Filter Results: </mat-label>
-                <input style="font-size: 10px; background-color: ghostwhite;" matInput (keyup)="applyFilter($event)" placeholder="Ex. SelectHealth" #input>
+              <div class="results-toolbar-row">
+                <div class="filter-results-inline">
+                  <mat-label style="font-size: 10px; background-color: ghostwhite;font-weight: bold;">Filter Results: </mat-label>
+                  <input style="font-size: 10px; background-color: ghostwhite;" matInput (keyup)="applyFilter($event)" placeholder="Ex. SelectHealth" #input>
+                </div>
+                @if (activeFilterChips.length > 0) {
+                  <div class="active-filter-chip-row">
+                    <span class="active-filter-label">Active Search Fileds:</span>
+                    @for (chip of activeFilterChips; track chip) {
+                      <span class="active-filter-chip">{{chip}}</span>
+                    }
+                  </div>
+                }
               </div>
-              <BR>
               @if (dataSource.data.length > 0) {
                 <table mat-table [dataSource]="dataSource" multiTemplateDataRows matSort
                   style="font-size: small; background-color: azure; border-color: blue;">
                   @for (column of dataTableKey; track column; let i = $index) {
                     <ng-container [matColumnDef]="column">
                       <th style="font-size: smaller;" class="mat-header-cell" *matHeaderCellDef mat-sort-header> {{dataTableLabel[i]}} </th>
-                      <td mat-cell *matCellDef="let element" (contextmenu)="onContextMenu($event, element, i)"  > {{element[column]}} </td>
+                      <td mat-cell *matCellDef="let element" (contextmenu)="onContextMenu($event, element, i)"  >
+                        {{element[column]}}
+                        @if (i === 0 && fullX12LoadingRowId === element.ID) {
+                          <span class="full-x12-loading-indicator">Loading Full X12...</span>
+                        }
+                      </td>
                     </ng-container>
                   }
                   <tr class="trans-row" mat-header-row *matHeaderRowDef="dataTableKey;sticky: true" >
@@ -223,7 +237,9 @@
               <mat-menu #contextMenu="matMenu" #contextMenu2="matMenu">
                 <ng-template matMenuContent let-item="item">
                     @for (row of rightClickMenu; track $index) {
-                      <button mat-menu-item (click)="handleContextMenu(item, row)"> {{row}} </button>
+                      <span [matTooltip]="getContextMenuItemTooltip(row)" matTooltipPosition="right">
+                        <button mat-menu-item [disabled]="isContextMenuItemDisabled(row)" (click)="handleContextMenu(item, row)"> {{row}} </button>
+                      </span>
                   }
                 </ng-template>
               </mat-menu>
