@@ -19,6 +19,7 @@ table {
   background-color: rgb(245, 235, 223);
   border-color: blue;
   vertical-align: top;
+  max-width: 1920px;
  }
 
  tr.trans-row {

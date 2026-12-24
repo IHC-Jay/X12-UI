@@ -29,8 +29,10 @@ export class ModalHelperService {
     console.log('Saving....');
 
     const content = x12Data;
-    const contentType = 'text/plain;charset=utf-8';
     const suggestedName = (fileName || 'x12-data.txt').toString();
+    const isCsv = suggestedName.toLowerCase().endsWith('.csv');
+    const contentType = isCsv ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8';
+    const payload = isCsv ? ['\uFEFF', content] : [content];
 
     const browserWindow = window as any;
     if (typeof browserWindow.showSaveFilePicker === 'function') {
@@ -40,16 +42,16 @@ export class ModalHelperService {
           startIn: 'downloads',
           types: [
             {
-              description: 'Text Files',
+              description: isCsv ? 'CSV Files' : 'Text Files',
               accept: {
-                'text/plain': ['.txt']
+                [isCsv ? 'text/csv' : 'text/plain']: [isCsv ? '.csv' : '.txt']
               }
             }
           ]
         });
 
         const writable = await fileHandle.createWritable();
-        await writable.write(new Blob([content], { type: contentType }));
+        await writable.write(new Blob(payload, { type: contentType }));
         await writable.close();
         return;
       } catch (error: any) {
@@ -61,7 +63,7 @@ export class ModalHelperService {
     }
 
     const a = document.createElement('a');
-    const file = new Blob([content], { type: contentType });
+  const file = new Blob(payload, { type: contentType });
     const objectUrl = URL.createObjectURL(file);
     a.href = objectUrl;
     a.download = suggestedName;

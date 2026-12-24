@@ -28,6 +28,7 @@ import { parseDays } from '../utils/parseDays';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDialogRef } from '@angular/material/dialog';
 import { DateTimeUtils } from '../utils/date-time.utils';
+import { buildCsvContent } from '../utils/csv-export.util';
 
     // =====================
     // Table & Paginator Events
@@ -1042,7 +1043,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
       this.selDropdownList = this.nyiColumns;
       this.canRenderDetails = true;
       this.loading = false;
-      console.info("NotImplementd array: " + this.dataSource.data.length);
+      console.info("NotImplemented array: " + this.dataSource.data.length);
     }
   }
 
@@ -1581,42 +1582,8 @@ onEndTimeChange(event: Event)
 exportData()
 {
   let fileName = "DataExport-" + this.formFields.currentTransType   + "-" + this.formFields.startDate + "To" + this.formFields.endDate + ".csv"
-  let data = ""
-
-
-  this.dataTableLabel.forEach(element => {
-
-    if (element.indexOf(",") >= 0)
-    {
-      data +='"' + element + '",';
-    }
-    else
-    {
-      data +=element + ",";
-    }
-  });
-  data += "\n";
-  console.info("file header: " + data);
-
-  this.dataSource.data.forEach(element => {
-    this.dataTableKey.forEach(col => {
-
-      let elementValue:string = element[col].toString();
-
-      console.info("element: " + elementValue);
-
-     if (elementValue !== null && elementValue !== '' && elementValue.indexOf(",") >= 0)
-    {
-      data +='"' + elementValue + '",';
-    }
-    else
-    {
-      data += elementValue + ",";
-    }
-
-    });
-    data += "\n";
-  });
+  const rowValues = this.dataSource.data.map(element => this.dataTableKey.map(col => element[col]));
+  const data = buildCsvContent(this.dataTableLabel, rowValues);
 
   let param: string[] = [ data, fileName];
   const dialogRef = this.dialog.open(Modalx12Component, {
@@ -1635,17 +1602,17 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
 
   if (row.Status === 'Processed')
   {
-        if(this.rightClickMenu.indexOf('View WorkFlow') >= 0)
+          if(this.rightClickMenu.indexOf('View Workflow') >= 0)
      {
-          console.log('Remove View WorkFlow from rightClickMenu: ' + this.rightClickMenu.indexOf('View WorkFlow') );
-          this.rightClickMenu.splice(this.rightClickMenu.indexOf('View WorkFlow'),1);
+           console.log('Remove View Workflow from rightClickMenu: ' + this.rightClickMenu.indexOf('View Workflow') );
+           this.rightClickMenu.splice(this.rightClickMenu.indexOf('View Workflow'),1);
      }
   }
   else
   {
-       if(this.rightClickMenu.indexOf('View WorkFlow') < 0)
+         if(this.rightClickMenu.indexOf('View Workflow') < 0)
      {
-          this.rightClickMenu.push('View WorkFlow');
+           this.rightClickMenu.push('View Workflow');
      }
   }
 
@@ -1695,7 +1662,7 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
 
       if (!isFullX12Supported) {
         const title = 'Full X12 for CLM';
-        const param: string[] = ['No Implemented', 'NA', title];
+        const param: string[] = ['Not Implemented', 'NA', title];
         console.info('[Transaction] View the Claim as a Full X12 is not implemented for transaction type', {
           transactionType: currentTransType,
           transactionId: item.ID
@@ -1770,7 +1737,7 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
           alert('Error fetching full X12 for claim.');
         }
       });
-    } else if (menu === 'View WorkFlow') {
+    } else if (menu === 'View Workflow') {
       console.log('Item: ' + item.ID + ", " + item.sessionId);
       this.storageService.removeItem("currentTab");
       this.storageService.setItem("currentTab", "Work Flow");

@@ -30,6 +30,7 @@ import { environment } from '../../environments/environment';
 import { MatIconModule } from '@angular/material/icon';
 import { parseDays } from '../utils/parseDays';
 import { DateTimeUtils } from '../utils/date-time.utils';
+import { buildCsvContent } from '../utils/csv-export.util';
 
 @Component({
     selector: 'app-summary',
@@ -626,7 +627,7 @@ export class SummaryComponent implements OnInit, AfterViewInit, OnDestroy {
 
         this.canRenderDetails = true;
         this.loading = false;
-        console.info("NotImplementd array: " + this.dataSource.data.length);
+        console.info("NotImplemented array: " + this.dataSource.data.length);
        }
 
        this.paginator.pageSize = this.form.controls.rowCnt.value;
@@ -824,7 +825,7 @@ transactionChange(evt: any)
   this.allDropdownList= [];
   var allTempArr= [];
   this.dataSource.data = [];
-  console.info("In transactionChange: chnage from: " + this.formFields.currentTransType +" to " + this.form.controls.transType.value)
+  console.info("In transactionChange: change from: " + this.formFields.currentTransType +" to " + this.form.controls.transType.value)
   if(this.form.controls.transType.value !== this.formFields.currentTransType &&
     this.form.controls.mode.value !== this.formFields.mode)
   {
@@ -1033,34 +1034,8 @@ onEndTimeChange(event: Event)
 exportData()
 {
   let fileName = "DataExport-" + this.formFields.currentTransType   + "-" + this.formFields.startDate + "To" + this.formFields.endDate + ".csv"
-  let data = ""
-
-  this.dataTableLabel.forEach(element => {
-    data +=element + ",";
-  });
-  data += "\n";
-
-  this.dataSource.data.forEach(element => {
-    this.dataTableKey.forEach(col => {
-
-    let elementValue:string = element[col].toString();
-
-    console.info("element: " + elementValue);
-
-     if (elementValue !== null && elementValue !== '' && elementValue.indexOf(",") >= 0)
-    {
-      data +='"' + elementValue + '",';
-    }
-    else
-    {
-      data += elementValue + ",";
-    }
-
-    });
-
-    data += "\n";
-
-  });
+  const rowValues = this.dataSource.data.map(element => this.dataTableKey.map(col => element[col]));
+  const data = buildCsvContent(this.dataTableLabel, rowValues);
 
   let param: string[] = [ data, fileName];
   const dialogRef = this.dialog.open(Modalx12Component, {
@@ -1079,17 +1054,17 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
 
   if (row.Status === 'Processed')
   {
-      if(this.rightClickMenu.indexOf('View WorkFlow') >= 0)
+      if(this.rightClickMenu.indexOf('View Workflow') >= 0)
      {
-      console.log('Remove View WorkFlow from rightClickMenu: ' + this.rightClickMenu.indexOf('View WorkFlow') );
-      this.rightClickMenu.splice(this.rightClickMenu.indexOf('View WorkFlow'),1);
+      console.log('Remove View Workflow from rightClickMenu: ' + this.rightClickMenu.indexOf('View Workflow') );
+      this.rightClickMenu.splice(this.rightClickMenu.indexOf('View Workflow'),1);
      }
   }
   else
   {
-   if(this.rightClickMenu.indexOf('View WorkFlow') < 0)
+    if(this.rightClickMenu.indexOf('View Workflow') < 0)
      {
-      this.rightClickMenu.push('View WorkFlow');
+      this.rightClickMenu.push('View Workflow');
      }
   }
 
@@ -1104,7 +1079,7 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
 handleContextMenu(item: Item, menu: string)  {
 
   console.log('handleContextMenu Item: ' + item.FileName +", " + item.sessionId +", Menu: " + menu + ", rowId: " + item.rowId);
-  if (menu === 'View WorkFlow')
+  if (menu === 'View Workflow')
    {
 
       this.storage.removeItem("currentTab");
