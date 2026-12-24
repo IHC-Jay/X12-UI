@@ -67,7 +67,7 @@ export class SummaryComponent implements OnInit, AfterViewInit, OnDestroy {
 
     maxCount = ["10", "25", "50", "100", "200"];
     dispositions = ["All", "Processed", "Rejected", "Validation failed" ];
-    rightClickMenu: string[] = ['Transactions in Same Tab', 'Transactions in New Tab', 'View X12'] ;
+    rightClickMenu: string[] = ['View Transactions in Same Window', 'View Transactions in New Tab', 'View X12'] ;
 
 
      org = `${environment.org}`;
@@ -1079,17 +1079,17 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
 
   if (row.Status === 'Processed')
   {
-     if(this.rightClickMenu.indexOf('WorkFlow') >= 0)
+      if(this.rightClickMenu.indexOf('View WorkFlow') >= 0)
      {
-        console.log('Remove WorkFlow from rightClickMenu: ' + this.rightClickMenu.indexOf('WorkFlow') );
-        this.rightClickMenu.splice(this.rightClickMenu.indexOf('WorkFlow'),1);
+      console.log('Remove View WorkFlow from rightClickMenu: ' + this.rightClickMenu.indexOf('View WorkFlow') );
+      this.rightClickMenu.splice(this.rightClickMenu.indexOf('View WorkFlow'),1);
      }
   }
   else
   {
-    if(this.rightClickMenu.indexOf('WorkFlow') < 0)
+   if(this.rightClickMenu.indexOf('View WorkFlow') < 0)
      {
-        this.rightClickMenu.push('WorkFlow');
+      this.rightClickMenu.push('View WorkFlow');
      }
   }
 
@@ -1104,7 +1104,7 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
 handleContextMenu(item: Item, menu: string)  {
 
   console.log('handleContextMenu Item: ' + item.FileName +", " + item.sessionId +", Menu: " + menu + ", rowId: " + item.rowId);
-  if (menu === 'WorkFlow')
+  if (menu === 'View WorkFlow')
    {
 
       this.storage.removeItem("currentTab");
