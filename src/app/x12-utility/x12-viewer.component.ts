@@ -326,7 +326,9 @@ export class X12ViewerComponent {
   }
 
   private normalizeX12ForDisplay(text: string): string {
-    return String(text || '').replaceAll('~', '~\n');
+    const rawText = String(text || '');
+    const hasExistingLinefeeds = /\r|\n/.test(rawText);
+    return hasExistingLinefeeds ? rawText : rawText.replaceAll('~', '~\n');
   }
 
   private applyLoadedX12Text(text: string, fileName: string): void {
