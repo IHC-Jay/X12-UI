@@ -21,7 +21,7 @@ export const TradingPartnerColumns = [
   {
     key: 'TPID',
     type: 'readonly',
-    label: 'TP ID',
+    label: 'TPID',
     required: true,
   },
   {

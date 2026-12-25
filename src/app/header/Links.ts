@@ -13,7 +13,7 @@ export const tabLinks: Link[] = [
   {name:'Transmissions', link:"/summary"},
   {name:'Transactions', link:"/transaction"},
   {name:'Keywords', link:"/keywords"},
-  {name:'Work Flow', link:"/workflow"},
+  {name:'Workflow', link:"/workflow"},
   {
     name: 'Utilities',
     children: [

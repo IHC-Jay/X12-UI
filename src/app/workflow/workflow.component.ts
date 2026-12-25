@@ -195,7 +195,7 @@ export class WorkflowComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private initSessionTab() {
     this.storageService.removeItem("currentTab");
-    this.storageService.setItem("currentTab", "Work Flow");
+    this.storageService.setItem("currentTab", "Workflow");
 
     // Set endTm to current time when tab is selected
     const now = new Date();

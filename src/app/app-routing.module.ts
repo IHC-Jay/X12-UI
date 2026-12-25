@@ -53,13 +53,13 @@ const appRoutes: Routes = [
   {path: 'pdf-reader', component: PdfReaderComponent, canActivate: [AuthGuard], title: 'PDF Reader'},
   {path: 'tp-manage-sync', component: TpConnectPageComponent, canActivate: [AuthGuard], title: 'TP Manage Sync'},
   {path: 'tp-manage-sync/trading-partners', component: TpTradingPartnersPageComponent, canActivate: [AuthGuard], title: 'TP Sync Partners'},
-  {path: 'workflow', component: WorkflowComponent, canActivate: [AuthGuard] , title: 'WorkFlow'},
+  {path: 'workflow', component: WorkflowComponent, canActivate: [AuthGuard] , title: 'Workflow'},
   {path: 'keywords', component: KeywordsComponent, canActivate: [AuthGuard], title: 'Keywords'},
   {path: 'summary', component: SummaryComponent, canActivate: [AuthGuard] , title: 'Transmissions'},
   {path: 'dashboard', component: DashBoardComponent, canActivate: [AuthGuard], title: 'Dashboard'},
-  {path: 'workflow/workflowDetails', component: WorkflowDetailsComponent, canActivate: [AuthGuard] , title: 'WF Details'},
+  {path: 'workflow/workflowDetails', component: WorkflowDetailsComponent, canActivate: [AuthGuard] , title: 'Workflow Details'},
   {path: 'workflow/rdpValidationErrors', component: RdpValidationErrorsComponent, canActivate: [AuthGuard] , title: 'RDP Validation'},
-  {path: 'workflow/workflowHistory', component: WorkflowHistoryComponent, canActivate: [AuthGuard], title: 'WF History'}
+  {path: 'workflow/workflowHistory', component: WorkflowHistoryComponent, canActivate: [AuthGuard], title: 'Workflow History'}
 ];
 
 @NgModule({

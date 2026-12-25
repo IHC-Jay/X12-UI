@@ -567,7 +567,7 @@ export class HeaderComponent implements AfterViewInit, OnInit, OnDestroy {
       // from Summary. Do NOT simplify this back to an exact match — see commits b2b12bf (fix)
       // and 80c7cce (regression) for history.
       const isWorkflowChildRoute =
-        selectedLink.name === 'Work Flow' &&
+        selectedLink.name === 'Workflow' &&
         !!selectedLink.link &&
         currentPath.startsWith(selectedLink.link + '/');
 
@@ -576,7 +576,7 @@ export class HeaderComponent implements AfterViewInit, OnInit, OnDestroy {
         return;
       }
 
-      if (selectedLink.name === 'Work Flow')
+      if (selectedLink.name === 'Workflow')
       {
           let numItems = this.NumAssignedItems
             this.NumAssignedItems = 0;

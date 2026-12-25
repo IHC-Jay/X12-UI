@@ -568,8 +568,8 @@ public initializeData()
       };
 
       if (this.form.controls['Direction'].value === 'In') {
-        this.sendertpIdHelp = 'Parent TPId';
-        this.receivertpIdHelp = 'TPIds for owner';
+        this.sendertpIdHelp = 'Parent TPID';
+        this.receivertpIdHelp = 'TPIDs for owner';
         this.sendingTpIds = [this.parentTpId];
         this.receivingTpIds = [];
         if (this.form.controls.GsSenderId.value !== this.parentTpId) {
@@ -583,8 +583,8 @@ public initializeData()
           this.form.controls.IsaSenderId.setValue(pickPreferred(this.sendingTpIds, currentIsaSender));
         }
       } else {
-        this.sendertpIdHelp = 'TPIds for owner';
-        this.receivertpIdHelp = 'Parent TPId';
+        this.sendertpIdHelp = 'TPIDs for owner';
+        this.receivertpIdHelp = 'Parent TPID';
         this.receivingTpIds = [this.parentTpId];
         this.sendingTpIds = [];
         if (this.form.controls.GsReceiverId.value !== this.parentTpId) {

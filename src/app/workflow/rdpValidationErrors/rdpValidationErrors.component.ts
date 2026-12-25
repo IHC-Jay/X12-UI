@@ -145,7 +145,7 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
    */
   private setupSessionTab() {
     this.storageService.removeItem("currentTab");
-    this.storageService.setItem("currentTab", "Work Flow");
+    this.storageService.setItem("currentTab", "Workflow");
   }
 
   /**

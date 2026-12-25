@@ -97,6 +97,21 @@ tr.trans-element-row:not(.tpLinks-expanded-row):active {
   margin-bottom: 8px;
 }
 
+.results-toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.filter-results-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
 .active-filter-label {
   font-size: 10px;
   font-weight: bold;

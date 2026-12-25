@@ -61,7 +61,7 @@ export class TransactionComponent implements OnInit, AfterViewInit, OnDestroy {
   paramsList: string[];
 
     maxCount = ["10", "25", "50", "100", "200"];
-    dispositions = ["All", "Processed", "Rejected", "Validation failed"];
+    dispositions = ["All", "Processed", "Rejected", "Validation failed", "TP Link Not Found"];
 
     rightClickMenu: string[] = ['View the details in Same Window', 'View the details in New Tab', 'View the Claim as a Full X12'] ;
 
@@ -1600,20 +1600,25 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
 
   console.log( ind +'. Row clicked: ' + row.ID +", " + row.FileName);
 
-  if (row.Status === 'Processed')
+  const normalizedStatus = (row?.Status || '').toString().trim().toUpperCase();
+  const canViewWorkflow =
+    normalizedStatus === 'TP LINK NOT FOUND' ||
+    normalizedStatus === 'VALIDATION FAILED';
+
+  if (canViewWorkflow)
   {
-          if(this.rightClickMenu.indexOf('View Workflow') >= 0)
-     {
-           console.log('Remove View Workflow from rightClickMenu: ' + this.rightClickMenu.indexOf('View Workflow') );
-           this.rightClickMenu.splice(this.rightClickMenu.indexOf('View Workflow'),1);
-     }
+    if(this.rightClickMenu.indexOf('View Workflow') < 0)
+    {
+      this.rightClickMenu.push('View Workflow');
+    }
   }
   else
   {
-         if(this.rightClickMenu.indexOf('View Workflow') < 0)
-     {
-           this.rightClickMenu.push('View Workflow');
-     }
+    if(this.rightClickMenu.indexOf('View Workflow') >= 0)
+    {
+      console.log('Remove View Workflow from rightClickMenu: ' + this.rightClickMenu.indexOf('View Workflow') );
+      this.rightClickMenu.splice(this.rightClickMenu.indexOf('View Workflow'),1);
+    }
   }
 
 
@@ -1740,7 +1745,7 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
     } else if (menu === 'View Workflow') {
       console.log('Item: ' + item.ID + ", " + item.sessionId);
       this.storageService.removeItem("currentTab");
-      this.storageService.setItem("currentTab", "Work Flow");
+      this.storageService.setItem("currentTab", "Workflow");
       const baseHref = document.querySelector('base')?.getAttribute('href') || '/';
       const normalizedBase = baseHref.endsWith('/') ? baseHref.slice(0, -1) : baseHref;
       const query = new URLSearchParams();

@@ -67,7 +67,7 @@ export class SummaryComponent implements OnInit, AfterViewInit, OnDestroy {
   paramsList: string[];
 
     maxCount = ["10", "25", "50", "100", "200"];
-    dispositions = ["All", "Processed", "Rejected", "Validation failed" ];
+    dispositions = ["All", "Processed", "Rejected", "Validation failed", "TP Link Not Found" ];
     rightClickMenu: string[] = ['View Transactions in Same Window', 'View Transactions in New Tab', 'View X12'] ;
 
 
@@ -1083,7 +1083,7 @@ handleContextMenu(item: Item, menu: string)  {
    {
 
       this.storage.removeItem("currentTab");
-      this.storage.setItem("currentTab", "Work Flow");
+      this.storage.setItem("currentTab", "Workflow");
 
       const baseHref = document.querySelector('base')?.getAttribute('href') || '/';
       const normalizedBase = baseHref.endsWith('/') ? baseHref.slice(0, -1) : baseHref;

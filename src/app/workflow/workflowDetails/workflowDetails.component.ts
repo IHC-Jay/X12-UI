@@ -157,7 +157,7 @@ export class WorkflowDetailsComponent implements OnInit, OnDestroy {
   {
     console.info("ngOnInit");
     this.storageService.removeItem("currentTab");
-    this.storageService.setItem("currentTab", "Work Flow");
+    this.storageService.setItem("currentTab", "Workflow");
     this.form = this.formBuilder.group({
       statusType: ['Resolved', Validators.required]
     });
