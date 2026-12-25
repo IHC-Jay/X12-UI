@@ -78,6 +78,42 @@ export class TradingPartnersComponent implements OnInit, AfterViewInit, OnDestro
     ngOnInit()
     {
 
+      const deepLinkTpLink = this.route.snapshot.queryParamMap.get('tpLink') || '';
+      const deepLinkTpName = this.route.snapshot.queryParamMap.get('tpName') || '';
+      if (deepLinkTpLink) {
+        this.TradingPartnerService.fetchTpLink(deepLinkTpLink)
+          .pipe(first())
+          .subscribe({
+            next: (res: any) => {
+              const direction = (res?.Direction || '').toString().trim();
+              const isaSenderId = (res?.IsaSenderId || '').toString().trim();
+              const isaReceiverId = (res?.IsaReceiverId || '').toString().trim();
+              const parentTpId = (res?.ParentTpId || '').toString().trim();
+              const isInbound = /^in/i.test(direction);
+              const tpId = isInbound
+                ? (isaSenderId || isaReceiverId || parentTpId)
+                : (isaReceiverId || isaSenderId || parentTpId);
+
+              if (!tpId) {
+                console.warn('[TradingPartners] Unable to resolve TP ID from deep-link tpLink', deepLinkTpLink);
+                return;
+              }
+
+              const tpName = deepLinkTpName || (res?.TpName || res?.TPName || tpId).toString();
+              this.router.navigate(['/TradingPartners', 'tpIds', 'tp-links', 'add-edit', 'tp-edit', tpId], {
+                queryParams: {
+                  tpName,
+                  tpLink: deepLinkTpLink
+                }
+              });
+            },
+            error: (err) => {
+              console.error('[TradingPartners] Deep-link TP Link resolution failed', err);
+            }
+          });
+        return;
+      }
+
       this.storageService.removeItem("currentTab");
       this.storageService.setItem("currentTab", "Trading Partners");
       let continueOn = true;

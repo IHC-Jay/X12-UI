@@ -9,10 +9,10 @@
     @if (canRender) {
       <div>
         @if (isAddMode) {
-          <h1>Add TP Link - {{parentTpId}}</h1>
+          <h1>Add TP Link - {{tpName || parentTpId}}</h1>
         }
         @if (!isAddMode) {
-          <h1>Edit TP Link - {{parentTpId}}</h1>
+          <h1>Edit TP Link - {{tpLinkDisplayName || tpLinkNm}} (TPID: {{parentTpId}})</h1>
         }
         <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-group" >
           <div class="form-row">

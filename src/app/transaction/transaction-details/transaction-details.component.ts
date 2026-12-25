@@ -4,8 +4,10 @@ import { CommonModule } from "@angular/common";
 import { transition } from '@angular/animations';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { first } from 'rxjs/operators';
 import { TransRestServiceComponent } from '../../services/transrest-service.component';
 import { KwRestServiceComponent } from '../../services/kwrest-service.component';
+import { TpRestServiceComponent } from '../../services/tprest-service.component';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatDialog } from '@angular/material/dialog';
 import { Modalx12Component } from './modal/modal-x12.component';
@@ -48,6 +50,7 @@ export class TransactionDetailComponent implements OnDestroy {
   constructor(
     private TransactionService: TransRestServiceComponent,
     private KeywordsService: KwRestServiceComponent,
+    private TpService: TpRestServiceComponent,
     private formBuilder: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
@@ -154,6 +157,7 @@ export class TransactionDetailComponent implements OnDestroy {
           this.displayedColumns.push({ key: item.Key, type: item.Type, label: item.TransactionLabel, transactionCode: item.TransactionCode });
         }
       }
+      this.displayedColumns = this.orderColumnsWithX12Last(this.displayedColumns);
       console.log(this.transaction + '- Display columns: ' + this.displayedColumns.length);
       let paramsList: string[] = [];
       paramsList.push("ID::" + this.ID);
@@ -166,6 +170,30 @@ export class TransactionDetailComponent implements OnDestroy {
       });
       this.fetchTransactionDetailData(this.transaction, this.mode, paramsList);
     });
+  }
+
+  private isX12DataField(item: any): boolean {
+    const label = (item?.label || '').toString().trim().toLowerCase();
+    const key = (item?.key || '').toString().trim().toLowerCase();
+    return label === 'x12 data' || key === 'x12data';
+  }
+
+  private orderColumnsWithX12Last(columns: any[]): any[] {
+    if (!Array.isArray(columns) || columns.length === 0) {
+      return columns;
+    }
+
+    const nonX12 = columns.filter(col => !this.isX12DataField(col));
+    const x12 = columns.filter(col => this.isX12DataField(col));
+    return [...nonX12, ...x12];
+  }
+
+  getX12DataColumn(): any | undefined {
+    return this.displayedColumns.find(col => this.isX12DataField(col));
+  }
+
+  getNonX12Columns(): any[] {
+    return this.displayedColumns.filter(col => !this.isX12DataField(col));
   }
 
   ngOnDestroy(): void {
@@ -279,6 +307,133 @@ export class TransactionDetailComponent implements OnDestroy {
           }
         }
   }
+
+  private getRawSelectedValue(question: string): string {
+    if (!this.dataSource.data[0]) {
+      return '';
+    }
+
+    const rawValue = this.dataSource.data[0][question];
+    if (rawValue === undefined || rawValue === null) {
+      return '';
+    }
+
+    return String(rawValue).trim();
+  }
+
+  isLinkIdField(item: any): boolean {
+    const label = (item?.label || '').toString().trim().toLowerCase();
+    const key = (item?.key || '').toString().trim().toLowerCase();
+    return label === 'linkid' || key === 'linkid';
+  }
+
+  hasLinkIdValue(fieldKey: string): boolean {
+    return this.getRawSelectedValue(fieldKey) !== '';
+  }
+
+  openWorkflowForMissingLinkId(): void {
+    const transactionId = (this.ID || '').toString().trim();
+    const sessionId = (this.sessionID || this.dataSource.data[0]?.SessionID || '').toString().trim();
+
+    if (!transactionId && !sessionId) {
+      alert('Unable to open workflow: transaction/session context is missing.');
+      return;
+    }
+
+    const baseHref = document.querySelector('base')?.getAttribute('href') || '/';
+    const normalizedBase = baseHref.endsWith('/') ? baseHref.slice(0, -1) : baseHref;
+    const query = new URLSearchParams();
+    query.set('TransId', transactionId);
+    query.set('sessionID', sessionId);
+    query.set('Status', this.status || '');
+    query.set('mode', this.mode || '');
+    query.set('TransactionType', this.transaction || '');
+    const url = `${normalizedBase}/workflow/rdpValidationErrors?${query.toString()}`;
+
+    console.info('[TransactionDetail] Missing LinkId. Opening workflow URL:', {
+      transactionId,
+      sessionId,
+      status: this.status,
+      mode: this.mode,
+      transactionType: this.transaction,
+      url
+    });
+
+    const newTab = window.open(url, '_blank');
+    if (newTab) {
+      newTab.opener = null;
+    }
+  }
+
+  openTpLinkByLinkId(fieldKey: string): void {
+    const linkId = this.getRawSelectedValue(fieldKey);
+    if (!linkId) {
+      alert('LinkId is empty for this record.');
+      return;
+    }
+
+    this.TpService.fetchTpLink(linkId)
+      .pipe(first())
+      .subscribe({
+        next: (res: any) => {
+          const direction = (res?.Direction || '').toString().trim();
+          const isaSenderId = (res?.IsaSenderId || '').toString().trim();
+          const isaReceiverId = (res?.IsaReceiverId || '').toString().trim();
+          const parentTpId = (res?.ParentTpId || '').toString().trim();
+
+          const isInbound = /^in/i.test(direction);
+          const tpId = isInbound
+            ? (isaSenderId || isaReceiverId || parentTpId)
+            : (isaReceiverId || isaSenderId || parentTpId);
+
+          if (!tpId) {
+            alert('Unable to resolve TP ID for LinkId: ' + linkId);
+            return;
+          }
+
+          const tpName = (res?.TpName || res?.TPName || tpId).toString();
+          const query = new URLSearchParams();
+          query.set('tpName', tpName);
+          query.set('tpLink', linkId);
+          const encodedTpId = encodeURIComponent(tpId);
+          const routeUrl = `/TradingPartners/tpIds/tp-links/add-edit/tp-edit/${encodedTpId}?${query.toString()}`;
+
+          console.info('[TransactionDetail] LinkId route params', {
+            tpId,
+            tpName,
+            tpLink: linkId,
+            direction
+          });
+
+          const baseHref = document.querySelector('base')?.getAttribute('href') || '/';
+          const normalizedBase = (() => {
+            const trimmed = baseHref.replace(/\/+$/, '');
+            if (!trimmed || trimmed === '.') {
+              return '';
+            }
+            return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+          })();
+          const appRelativeUrl = normalizedBase ? `${normalizedBase}${routeUrl}` : routeUrl;
+          const targetUrl = new URL(appRelativeUrl, window.location.origin).toString();
+          console.info('[TransactionDetail] LinkId targetUrl:', targetUrl);
+
+          const currentUser = sessionStorage.getItem('currentUser');
+          if (currentUser) {
+            localStorage.setItem('currentUser', currentUser);
+          }
+
+          const newTab = window.open(targetUrl, '_blank');
+          if (newTab) {
+            newTab.opener = null;
+          }
+        },
+        error: (err) => {
+          console.error('[TransactionDetail] Failed to fetch TP Link details', err);
+          alert('Unable to fetch TP Link details for LinkId: ' + linkId);
+        }
+      });
+  }
+
   toTransactions()
   {
 

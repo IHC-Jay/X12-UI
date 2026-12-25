@@ -102,6 +102,39 @@ export class HeaderComponent implements AfterViewInit, OnInit, OnDestroy {
     }
   }
 
+  onTopLevelTabClick(link: Link, index: number, event?: Event): void {
+    if (!link || !link.link || (link.children && link.children.length > 0)) {
+      return;
+    }
+
+    if (this.standaloneDetailMode) {
+      return;
+    }
+
+    const isAlreadySelected = this.selectedLnkIndex.value === index;
+    if (!isAlreadySelected) {
+      return;
+    }
+
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    if (link.name !== 'Keywords') {
+      this.getWFitems();
+    }
+
+    if (index !== 0) {
+      this.storage.removeItem("currentTab");
+      this.storage.setItem("currentTab", link.name);
+    }
+
+    this.utilitySubmenuVisible = false;
+    this.openUtilitySubmenuOnSelect = false;
+    this.router.navigate([link.link]);
+  }
+
   onUtilityTabClick(index: number, event?: Event): void {
     if (event) {
       event.preventDefault();

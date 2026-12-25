@@ -44,6 +44,23 @@
   font-family: courier;
 
 }
+
+.link-id-anchor {
+  color: #0b57d0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-id-anchor:hover,
+.link-id-anchor:focus {
+  color: #0842a0;
+  text-decoration-thickness: 2px;
+}
+
+.link-id-anchor:visited {
+  color: #551a8b;
+}
+
 .rTableRow {
   display: table-row;
   width: 100%
@@ -67,6 +84,16 @@
 :host-context(body.app-theme-dark) .custom-text-truncate {
   color: #e5e7eb !important;
   background-color: transparent !important;
+}
+
+:host-context(body.app-theme-dark) .link-id-anchor,
+:host-context(body.app-theme-dark) .link-id-anchor:visited {
+  color: #93c5fd !important;
+}
+
+:host-context(body.app-theme-dark) .link-id-anchor:hover,
+:host-context(body.app-theme-dark) .link-id-anchor:focus {
+  color: #bfdbfe !important;
 }
 
 :host-context(body.app-theme-dark) table {

@@ -40,6 +40,7 @@ export class KVP {
 export class AddEditTpLink implements OnInit {
     form!: FormGroup;
     tpLinkNm!: string;
+  tpLinkDisplayName: string = '';
     tpName:string;
     parentTpId!: string;
     sendertpIdHelp: string;
@@ -237,15 +238,26 @@ public initializeData()
     }
 
     private handleRouteParams() {
-      this.parentTpId = this.route.snapshot.params['tpId'];
+      this.parentTpId = this.decodeRouteParam(this.route.snapshot.params['tpId']);
       this.tpName = this.decodeRouteParam(this.route.snapshot.params['tpName']);
       this.tpLinkNm = this.decodeRouteParam(this.route.snapshot.params['tpLink']);
       this.sub = this.route.queryParams.subscribe(params => {
+        const queryTpName = this.decodeRouteParam(params['tpName']);
+        const queryTpLink = this.decodeRouteParam(params['tpLink']);
+
+        if (!this.tpName && queryTpName) {
+          this.tpName = queryTpName;
+        }
+
+        if (!this.tpLinkNm && queryTpLink) {
+          this.tpLinkNm = queryTpLink;
+        }
+
         this.transaction = '' + params['transaction'];
+        this.isAddMode = !this.tpLinkNm;
       });
-      this.isAddMode = !this.tpLinkNm;
       if (this.isAddMode) {
-        this.parentTpId = this.route.snapshot.params['tpId'];
+        this.parentTpId = this.decodeRouteParam(this.route.snapshot.params['tpId']);
         console.info("Get parent: " + this.parentTpId);
       }
     }
@@ -288,7 +300,19 @@ public initializeData()
         this.tpService.fetchTpLink(this.tpLinkNm)
           .pipe(first())
           .subscribe(x => {
+            const apiLinkName =
+              (x?.NAME || x?.Name || x?.LinkName || '').toString().trim();
+            this.tpLinkDisplayName = apiLinkName || this.tpLinkNm;
+
             this.form.patchValue(x);
+            if (apiLinkName !== '') {
+              const currentLinkValue = (this.form.controls.Link.value || '').toString().trim();
+              const fetchedLinkValue = (x?.Link || '').toString().trim();
+              if (currentLinkValue === '' || currentLinkValue === this.tpLinkNm || fetchedLinkValue === this.tpLinkNm) {
+                this.form.controls.Link.setValue(apiLinkName);
+              }
+            }
+
             for (let key in x) {
               if (key === 'TransType') {
                 ttype = x[key].toString();

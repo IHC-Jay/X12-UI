@@ -42,6 +42,7 @@ const appRoutes: Routes = [
   {path: 'TradingPartners/tpIds/tp-links/:tpId/:tpName', component: tpLinksComponent, canActivate: [AuthGuard] , title: 'TP Links'},
   {path: 'TradingPartners/tpIds/tp-links/add-edit/tp-add/:tpId/:tpName', component: AddEditTpLink, canActivate: [AuthGuard] , title: 'TP Link Add'},
   {path: 'TradingPartners/tpIds/tp-links/add-edit/tp-bulkAdd/:tpId/:tpName', component: BulkAddLinksComponent, canActivate: [AuthGuard] , title: 'TP Link Add'},
+  {path: 'TradingPartners/tpIds/tp-links/add-edit/tp-edit/:tpId', component: AddEditTpLink, canActivate: [AuthGuard], title: 'TP Link'},
   {path: 'TradingPartners/tpIds/tp-links/add-edit/tp-edit/:tpId/:tpName/:tpLink', component: AddEditTpLink, canActivate: [AuthGuard], title: 'TP Link'},
   {path: 'search', component: SearchComponent, canActivate: [AuthGuard], title: 'TP Search'},
   {path: 'transaction', component: TransactionComponent, canActivate: [AuthGuard], title: 'Transactions'},

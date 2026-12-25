@@ -77,6 +77,7 @@ export class tpLinksComponent implements OnInit, OnDestroy {
   ngOnInit() {
     console.info("ngOnInit");
     this.initRouteParams();
+    this.resolveTpNameForNavigation();
     this.subscribeToErrors();
     this.refreshLinks();
   }
@@ -114,6 +115,60 @@ export class tpLinksComponent implements OnInit, OnDestroy {
     this.tpName = routeParams.get('tpName') || '';
     this.tpIdToLink = this.tpId;
     console.info("tpLink init:" + this.tpName + ", " + this.tpId);
+  }
+
+  private resolveTpNameForNavigation() {
+    const currentTpName = (this.tpName || '').toString().trim();
+    const currentTpId = (this.tpId || '').toString().trim();
+    if (!currentTpId) {
+      return;
+    }
+
+    const looksLikeTpId =
+      currentTpName === '' ||
+      currentTpName.toLowerCase() === currentTpId.toLowerCase() ||
+      /^[0-9-]+$/.test(currentTpName);
+
+    if (!looksLikeTpId) {
+      return;
+    }
+
+    const sub = this.tpLinksService.fetchTPforTpId(currentTpId).subscribe({
+      next: (res: any) => {
+        const resolvedName = this.extractTpName(res);
+        if (resolvedName) {
+          this.tpName = resolvedName;
+          console.info('[tpLinks] Resolved tpName from tpId', { tpId: currentTpId, tpName: this.tpName });
+        }
+      },
+      error: (err) => {
+        console.warn('[tpLinks] Unable to resolve tpName from tpId', { tpId: currentTpId, err });
+      }
+    });
+    this.subscriptions.push(sub);
+  }
+
+  private extractTpName(response: any): string {
+    if (!response) {
+      return '';
+    }
+
+    if (Array.isArray(response) && response.length > 0) {
+      const first = response[0] || {};
+      return (
+        first.Name ||
+        first.TPName ||
+        first.TpName ||
+        ''
+      ).toString().trim();
+    }
+
+    return (
+      response.Name ||
+      response.TPName ||
+      response.TpName ||
+      ''
+    ).toString().trim();
   }
 
   /**
@@ -193,13 +248,13 @@ export class tpLinksComponent implements OnInit, OnDestroy {
    */
   editRow(tpLink: tpLinks) {
     console.info(`Call edit for: ${typeof tpLink}, ${tpLink.IsaSenderId} -> ${tpLink.IsaReceiverId}, ${tpLink.Direction}`);
-    const tpNameParam = encodeURIComponent(this.tpName || '');
-    const tpLinkParam = encodeURIComponent(tpLink.Link || '');
-    if (tpLink.Direction.indexOf("In") >= 0) {
-      this.router.navigate([`/TradingPartners/tpIds/tp-links/add-edit/tp-edit/${tpLink.IsaSenderId}/${tpNameParam}/${tpLinkParam}`]);
-    } else {
-      this.router.navigate([`/TradingPartners/tpIds/tp-links/add-edit/tp-edit/${tpLink.IsaReceiverId}/${tpNameParam}/${tpLinkParam}`]);
-    }
+    const tpId = tpLink.Direction.indexOf("In") >= 0 ? tpLink.IsaSenderId : tpLink.IsaReceiverId;
+    this.router.navigate(['/TradingPartners', 'tpIds', 'tp-links', 'add-edit', 'tp-edit', tpId], {
+      queryParams: {
+        tpName: this.tpName || '',
+        tpLink: tpLink.Link || ''
+      }
+    });
   }
 
   /**

@@ -14,11 +14,38 @@
 
 
   <div class="flex-container">
-    <div class="mt-2" *ngFor="let item of displayedColumns; let itemIndex = index " >
-      <div *ngIf="item.label !== 'X12 Data'">
+    <div class="mt-2" *ngFor="let item of getNonX12Columns(); let itemIndex = index " >
+      <div>
       <label for="x12Fields" class="col-form-label form-label" >{{itemIndex+1}}. {{item.label}}</label>
       <BR>
-        <span class="custom-text-truncate">{{getSelectedValue(itemIndex, item.key)}}</span>
+        <ng-container *ngIf="isLinkIdField(item); else normalFieldValue">
+          <ng-container *ngIf="hasLinkIdValue(item.key); else missingLinkIdValue">
+            <a class="custom-text-truncate link-id-anchor" href="javascript:void(0)" (click)="openTpLinkByLinkId(item.key)" title="Open TP Link details">
+              {{getSelectedValue(itemIndex, item.key)}}
+            </a>
+          </ng-container>
+        </ng-container>
+        <ng-template #missingLinkIdValue>
+          <a class="custom-text-truncate link-id-anchor" href="javascript:void(0)" (click)="openWorkflowForMissingLinkId()" title="Open workflow errors for this transaction">
+            TP not found (View Workflow)
+          </a>
+        </ng-template>
+        <ng-template #normalFieldValue>
+          <span class="custom-text-truncate">{{getSelectedValue(itemIndex, item.key)}}</span>
+        </ng-template>
+      </div>
+    </div>
+</div>
+<div>
+    <div *ngIf="getX12DataColumn() as x12Column">
+      <div class="padding">
+        <label class="col-form-label form-label" *ngIf="X12DataParentId !== ''; else elseBlock">Loop X12 Segment:</label>
+      <ng-template #elseBlock>
+        <B>Full X12:</B>
+      </ng-template>
+      <BR>
+
+        <span class="custom-text-truncate">{{getSelectedValue(99, x12Column.key)}}</span>
       </div>
     </div>
 </div>
@@ -107,19 +134,6 @@
     </ng-template>
 
 
-</div>
-<div>
-    <div *ngFor="let item of displayedColumns; let itemIndex = index ">
-      <div class="padding" *ngIf="item.label === 'X12 Data'">
-        <label class="col-form-label form-label" *ngIf="X12DataParentId !== ''; else elseBlock">Loop X12 Segment:</label>
-      <ng-template #elseBlock>
-        <B>Full X12:</B>
-      </ng-template>
-      <BR>
-
-        <span class="custom-text-truncate">{{getSelectedValue(99, item.key)}}</span>
-      </div>
-    </div>
 </div>
 
 

@@ -30,6 +30,7 @@
             <mat-tab *ngIf="!lnk.children">
               <ng-template mat-tab-label>
                 <span
+                  (click)="onTopLevelTabClick(lnk, i, $event)"
                   [style.color]="i === selectedLnkIndex.value ? (currentTheme === 'dark' ? '#93c5fd' : '#1d4ed8') : (currentTheme === 'dark' ? '#ffffff' : '#111827')"
                   [style.font-weight]="i === selectedLnkIndex.value ? '700' : '500'">
                   {{lnk.name}}

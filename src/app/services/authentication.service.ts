@@ -17,6 +17,12 @@ export class AuthenticationService {
       console.info('In AuthenticationService constructor ');
 
 
+        const sessionUser = sessionStorage.getItem("currentUser");
+        const localUser = localStorage.getItem("currentUser");
+        if (!sessionUser && localUser) {
+          sessionStorage.setItem("currentUser", localUser);
+        }
+
         this.currentUserSubject = new BehaviorSubject<User>(
           JSON.parse(sessionStorage.getItem("currentUser"))
         );
@@ -74,6 +80,7 @@ export class AuthenticationService {
         user.username = username
         user.password = password
         sessionStorage.setItem("currentUser", JSON.stringify(user));
+        localStorage.setItem("currentUser", JSON.stringify(user));
 
         this.currentUserSubject.next(user);
         if (this.currentUserSubject.value!== null)
@@ -95,6 +102,7 @@ export class AuthenticationService {
   logout() {
     // remove user from session storage to log user out
     sessionStorage.removeItem("currentUser");
+    localStorage.removeItem("currentUser");
 
     if (this.currentUserSubject.value!== null)
       {

@@ -31,6 +31,20 @@ setcurrentUser(currentUser : string, env: string, authService: AuthenticationSer
   this.currentUser = currentUser;
   this.env = env;
   this.authenticationService = authService;
+
+  if (env == 'QA') {
+    this.tpUrl = `${environment.tpQaUrl}`;
+  }
+  else if (env == 'UAT') {
+    this.tpUrl = `${environment.tpUatUrl}`;
+  }
+  else if (env == 'PROD') {
+    this.tpUrl = `${environment.tpProdUrl}`;
+  }
+  else {
+    this.tpUrl = `${environment.tpDevUrl}`;
+  }
+
   console.debug("Set User,env,auth " + authService)
 }
 
