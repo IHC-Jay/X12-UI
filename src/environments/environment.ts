@@ -2,6 +2,8 @@
 // `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
+import { allowedEnvironments } from './environment.shared';
+
 export const environment = {
   production: true,
   org:'',
@@ -39,7 +41,7 @@ export const environment = {
   logo:'',
   appVersion: 'local-2026.11.09.1',
   x12ValidationBaseUrl: 'http://lp-itfdev04:8585',
-  allowedEnvironments: ['DEV', 'QA', 'UAT', 'PROD'],
+  allowedEnvironments,
   rtRoutes:[],
   batchRoutes: []
 

@@ -213,7 +213,9 @@ export class HeaderComponent implements AfterViewInit, OnInit, OnDestroy {
 
   selectedMenu:string = 'tradingPartner'
 
-  allowedEnvironments: string[] = `${environment.allowedEnvironments}`.split(',');
+  allowedEnvironments: string[] = Array.isArray(environment.allowedEnvironments) && environment.allowedEnvironments.length > 0
+    ? environment.allowedEnvironments
+    : ['DEV', 'QA', 'UAT', 'PROD'];
 
   selectedLnkIndex = new FormControl(3);
   prevLnkIndex = 0;

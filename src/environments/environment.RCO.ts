@@ -2,10 +2,9 @@
 // `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
-import { environment as baseEnvironment } from './environment';
+import { allowedEnvironments } from './environment.shared';
 
 export const environment = {
-  ...baseEnvironment,
   production: true,
   org:'RCO',
   orgType: 'Provider',
@@ -41,6 +40,7 @@ export const environment = {
   logo:'assets/ih-rco.jpg',
   appVersion: 'RCO-2026.12.24.1',
   x12ValidationBaseUrl: 'http://lp-itfdev04:8585',
+  allowedEnvironments,
   rtRoutes: ["NA"],
   batchRoutes:["R1","Assurance","UhinProvConnBatch","UhinBatch", "SelectHealth", "BitBucket", "NA"]
 

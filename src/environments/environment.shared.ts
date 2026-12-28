@@ -1,0 +1,1 @@
+export const allowedEnvironments = ['DEV', 'QA', 'UAT', 'PROD'];
