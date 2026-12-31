@@ -1603,7 +1603,8 @@ onContextMenu(event: MouseEvent, row:any, ind: number) {
   const normalizedStatus = (row?.Status || '').toString().trim().toUpperCase();
   const canViewWorkflow =
     normalizedStatus === 'TP LINK NOT FOUND' ||
-    normalizedStatus === 'VALIDATION FAILED';
+    normalizedStatus === 'VALIDATION FAILED' ||
+    normalizedStatus === 'REJECTED';
 
   if (canViewWorkflow)
   {

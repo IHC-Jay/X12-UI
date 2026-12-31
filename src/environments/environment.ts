@@ -39,7 +39,7 @@ export const environment = {
 
   tpType:'',
   logo:'',
-  appVersion: 'local-2026.11.09.1',
+  appVersion: 'local-2026.12.31.1',
   x12ValidationBaseUrl: 'http://lp-itfdev04:8585',
   allowedEnvironments,
   rtRoutes:[],
