@@ -31,6 +31,7 @@ import { downloadTextFile } from '../../utils/file-download.util';
 
 export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
   displayLabel: string = "Display columns:";
+  defaultStatusType = 'Resolved';
   statusTypes = [
     "Assigned",
     "Resolved",
@@ -155,8 +156,8 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
     this.form = this.formBuilder.group({
       statusType: ['', Validators.required]
     });
-    this.form.controls.statusType.setValue('Resolved');
-    this.wfStatus = 'Resolved';
+    this.form.controls.statusType.setValue(this.defaultStatusType);
+    this.wfStatus = this.defaultStatusType;
   }
 
   /**
@@ -185,8 +186,9 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
     const modeFromQuery = (searchParams['mode'] || '').toString().trim();
     const modeFromSearchParams = this.extractParam(this.searchParams, 'mode::');
     this.wfMode = modeFromQuery || modeFromSearchParams || this.wfMode || 'Batch';
-    this.wfStatus = searchParams['Status'] || searchParams['status'] || this.wfStatus;
-    if (this.form?.controls?.statusType && this.wfStatus) {
+    const statusFromQuery = searchParams['Status'] || searchParams['status'] || this.wfStatus;
+    this.wfStatus = this.resolveStatusType(statusFromQuery);
+    if (this.form?.controls?.statusType) {
       this.form.controls.statusType.setValue(this.wfStatus);
     }
     console.log("sessionID query sessionID provided!" + this.sessionID + ", WF ID: " + this.ID + ", FileName: " + searchParams['searchParams'] + ", TransactionType: " + this.TransactionType);
@@ -205,9 +207,12 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
     this.searchParams = searchParams['searchParams'];
 
     // Extract status, mode, and transaction type from searchParams string
-    this.wfStatus = this.extractParam(this.searchParams, "status::");
+    this.wfStatus = this.resolveStatusType(this.extractParam(this.searchParams, "status::"));
     this.wfMode = this.extractParam(this.searchParams, "mode::");
     this.transTypeStr = this.extractParam(this.searchParams, "transaction::");
+    if (this.form?.controls?.statusType) {
+      this.form.controls.statusType.setValue(this.wfStatus);
+    }
 
     console.log('Query params ID: ', this.ID + ', params: ' + this.searchParams);
     this.getX12("ID=" + this.ID + '&SessionID=');
@@ -222,6 +227,12 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
     const endInd = paramStr.indexOf(";", fInd);
     if (endInd === -1) return paramStr.substring(fInd);
     return paramStr.substring(fInd, endInd);
+  }
+
+  private resolveStatusType(status: string): string {
+    const normalizedStatus = (status || '').toString().trim().toLowerCase();
+    const matchedStatus = this.statusTypes.find(type => type.toLowerCase() === normalizedStatus);
+    return matchedStatus || this.defaultStatusType;
   }
   get f() { return this.form.controls; }
 
@@ -365,7 +376,6 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
     this.errorDataSource.data = this.errArray;
     this.totalErrRecords = this.errorDataSource.data.length;
     this.canRenderDetails = true;
-    this.removeCurrentStatusFromTypes();
     this.updateDataErrorState();
   }
 
@@ -487,16 +497,6 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Remove the current status from the statusTypes array.
-   */
-  private removeCurrentStatusFromTypes() {
-    const index = this.statusTypes.indexOf(this.wfStatus);
-    if (index > -1) {
-      this.statusTypes.splice(index, 1);
-    }
-  }
-
-  /**
    * Update the dataError state and ensure errorDataSource is not empty.
    */
   private updateDataErrorState() {
@@ -568,8 +568,7 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
         queryParams: {
           'searchParams': this.searchParams,
           'mode': this.wfMode,
-          'TransactionType': (this.transTypeStr || this.TransactionType || ''),
-          'Status': this.wfStatus
+          'TransactionType': (this.transTypeStr || this.TransactionType || '')
         }
     }
 

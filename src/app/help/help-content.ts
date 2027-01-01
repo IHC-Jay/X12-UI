@@ -8,15 +8,15 @@ export interface HelpContent {
 
 export const DEFAULT_HELP_CONTENT: HelpContent = {
   title: 'Screen Help',
-  overview: 'Use this screen to view and manage data for the selected workflow.',
+  overview: 'Use this screen to search, review, and manage data for the selected function.',
   quickSteps: [
-    'Review required inputs on the page.',
-    'Run the primary action for this screen (search/save/compare).',
-    'Use filters or detail links to refine results.'
+    'Review required fields for the current page.',
+    'Run the primary action for the page (Search, Save, Compare, or Open).',
+    'Use filters and detail links to narrow results.'
   ],
   tips: [
     'Use Settings to personalize defaults.',
-    'Open related detail pages from result tables.'
+    'Use right-click actions in result tables when available.'
   ]
 };
 
@@ -25,13 +25,13 @@ export const HELP_CONTENT_BY_ROUTE: Array<{ routePrefix: string; content: HelpCo
     routePrefix: '/dashboard',
     content: {
       title: 'Dashboard Help',
-      overview: 'Dashboard shows high-level activity and quick status indicators.',
+      overview: 'Dashboard shows high-level activity and quick status indicators across major workflows.',
       quickSteps: [
-        'Review summary cards and counts.',
-        'Use links from dashboard widgets to navigate to details.',
-        'Refresh page data by revisiting the tab when needed.'
+        'Review summary cards and trend indicators.',
+        'Use widget links to navigate to detail screens.',
+        'Return to this page to re-check current activity.'
       ],
-      tips: ['Use this as your entry point to major workflows.']
+      tips: ['Use Dashboard as a quick starting point before drilling into specific tabs.']
     }
   },
   {
@@ -40,26 +40,28 @@ export const HELP_CONTENT_BY_ROUTE: Array<{ routePrefix: string; content: HelpCo
       title: 'Transmissions Help',
       overview: 'Transmissions lets you review transmission-level (ISA-IEA) activity and statuses.',
       quickSteps: [
-        'Only transmissions with the selected date/status are included.',
-        'Right-Click transmission rows for further details or to view raw X12.'
+        'Set date/time, transaction type, mode, and disposition, then click Search.',
+        'Use Search fields to narrow results and sort columns from the table header.',
+        'Right-click a transmission row to open related actions, including raw X12 view.'
       ],
-      tips: ['Start broad, then narrow with filters.',
-      'Results can be exported to a file.']
+      tips: ['Start broad, then narrow with search fields and filter text.',
+      'Use Active Search Fields chips to confirm applied criteria.',
+      'Export is available when results are present.']
     }
   },
   {
     routePrefix: '/transaction/transaction-settings',
     content: {
       title: 'Transaction Settings Help',
-      overview: 'This screen has two setup areas: Default User configuration on the left to set the landing page, default transaction/mode, time windows, row count, auto logout.  Transaction columns on the right set display/search fields by transaction and mode.',
+      overview: 'This screen has two setup areas: User defaults (landing page, default transaction/mode, time window, row count, auto-logout) and transaction field configuration (display/search fields by transaction and mode).',
       quickSteps: [
         'Update User Configuration values and click Save Configuration.',
-        'Select a transaction and mode, then click and drag fields between Available and Selected lists to enable or disable search or visibilty, respectively',
-        'Click Save For Session for temporary changes, Save As Defaults for change to persist across sessions.'
+        'Select transaction + mode, then move fields between Available and Selected lists.',
+        'Use Save For Session for temporary changes, or Save As Defaults to persist changes across sessions.'
       ],
       tips: [
-        'Batch and Realtime settings are configured separately.',
-        'Use Reset Settings to restore back to default.'
+        'Batch and RealTime settings are configured separately.',
+        'Use Reset Settings to return to default values.'
       ]
     }
   },
@@ -69,36 +71,39 @@ export const HELP_CONTENT_BY_ROUTE: Array<{ routePrefix: string; content: HelpCo
       title: 'Transaction Details Help',
       overview: 'Displays detailed information for a single transaction.',
       quickSteps: [
-        'Raw X12 is for the transaction is shown at the bottom (scroll down).',
-        'Also at the bottom are buttons to display full X12 (ISA-IEA), or to access the results this transaction generated.'
+        'Review high-level transaction attributes and status at the top of the page.',
+        'Scroll down to review transaction X12 and generated response/result sections.',
+        'Use bottom actions to open full X12 (ISA-IEA) and related results for this transaction.'
       ],
-      tips: ['In most browsers, ctrl-f can be used to search for a given heading or value.']
+      tips: ['Use Ctrl+F in the browser to quickly locate segment names or values.']
     }
   },
   {
     routePrefix: '/transaction',
     content: {
       title: 'Transactions Help',
-      overview: 'View transaction by timestamp, mode, and transaction type.',
+      overview: 'Search and review transaction-level activity by date/time, mode, transaction type, and disposition.',
       quickSteps: [
-        'Right-click a transaction to view transaction contents, transaction responses, and/or display raw X12.',
-        'Batch/RealTime selection only available for relevant transaction types.',
-        'Sort columns by clicking on column headers.'
+        'Set search criteria and click Search.',
+        'Use right-click on a row to open details, workflow (for supported statuses), or full X12 actions.',
+        'Sort columns from header controls and use filter text to narrow visible rows.'
       ],
-      tips: ['Available search fields and data columns can be configured in the Settings tab','This data can be exported to file.']
+      tips: ['Batch/RealTime options depend on transaction type.',
+      'Available search fields and display columns are configured in Settings.',
+      'Export is available when results are present.']
     }
   },
   {
     routePrefix: '/workflow/workflowDetails',
     content: {
       title: 'Workflow Details Help',
-      overview: 'Workflow Details shows the selected workflow step-by-step with context.',
+      overview: 'Workflow Details shows a selected workflow step-by-step with context and error details.',
       quickSteps: [
         'Open a workflow record from Workflow list.',
-        'Review each stage and status updates.',
-        'Use links to open associated validation/errors if present.'
+        'Review stage/state transitions and status updates.',
+        'Open associated validation/error details when available.'
       ],
-      tips: ['Keep filters consistent with parent Workflow search.']
+      tips: ['Keep workflow filters aligned with your parent search for faster navigation.']
     }
   },
   {
@@ -107,9 +112,9 @@ export const HELP_CONTENT_BY_ROUTE: Array<{ routePrefix: string; content: HelpCo
       title: 'Workflow History Help',
       overview: 'Workflow History tracks historical changes and events for workflows.',
       quickSteps: [
-        'Select/confirm workflow context.',
+        'Select or confirm workflow context.',
         'Review chronological events.',
-        'Use date/status narrowing for faster troubleshooting.'
+        'Use date/status filters to narrow troubleshooting scope.'
       ],
       tips: ['Sort by latest events first during investigations.']
     }
@@ -120,9 +125,9 @@ export const HELP_CONTENT_BY_ROUTE: Array<{ routePrefix: string; content: HelpCo
       title: 'RDP Validation Errors Help',
       overview: 'Review validation failures and error details for troubleshooting.',
       quickSteps: [
-        'Click error on left to select rejected segment.',
+        'Click an error on the left to select the rejected segment.',
         'Read error code/message and affected fields.',
-        'To correct data, return to source workflow/transation.'
+        'Return to the source workflow/transaction to correct data.'
       ],
       tips: ['Focus on the first blocking error before secondary errors.']
     }
@@ -131,26 +136,28 @@ export const HELP_CONTENT_BY_ROUTE: Array<{ routePrefix: string; content: HelpCo
     routePrefix: '/workflow',
     content: {
       title: 'Workflow Help',
-      overview: 'Workflow screen helps monitor processing states and exceptions.',
+      overview: 'Workflow helps monitor processing states, assignments, and exceptions.',
       quickSteps: [
-        'Apply filters for date, status, and/or type.',
+        'Apply filters for date, status, mode, and/or type.',
         'Search and review matching workflows.',
-        'Open details (error information) and history for selected rows.'
+        'Open details (errors) and history for selected rows.'
       ],
-      tips: ['Use quick date presets first, then narrow if needed.','Button at top can be used to assign a workflow to yourself.','check-boxes at left can be used to select multiple.']
+      tips: ['Use quick date presets first, then narrow as needed.',
+      'Use the assign action to take ownership of selected workflows.',
+      'Use left-side checkboxes for multi-select actions.']
     }
   },
   {
     routePrefix: '/TradingPartners/tpIds/tp-links',
     content: {
       title: 'TP Links Help',
-      overview: 'Manage links associated with a TP ID.',
+      overview: 'Manage links associated with a TPID.',
       quickSteps: [
         'Open TP Links from a TP ID.',
         'Add/edit/remove links as required.',
-        'Use bulk add for large updates.'
+        'Use bulk add for larger updates when needed.'
       ],
-      tips: ['Validate link values before saving bulk changes.']
+      tips: ['Validate link values before saving, especially for bulk updates.']
     }
   },
   {
@@ -173,13 +180,13 @@ export const HELP_CONTENT_BY_ROUTE: Array<{ routePrefix: string; content: HelpCo
     routePrefix: '/TradingPartners',
     content: {
       title: 'Trading Partners Help',
-      overview: 'Create and maintain trading partners, IDs, and relationships.',
+      overview: 'Create and maintain Trading Partners, TPIDs, and related setup information.',
       quickSteps: [
-        'Search/select a trading partner.',
-        'Add or edit partner details and IDs.',
-        'Use Copy TP for cloning setup where needed.'
+        'Search and select a trading partner.',
+        'Add or edit partner details.',
+        'Use TPID and TP Links drill-downs to manage identifiers and links.'
       ],
-      tips: ['Keep naming conventions consistent for easier search.']
+      tips: ['Keep partner naming conventions consistent for easier search and support.']
     }
   },
   {
@@ -188,7 +195,7 @@ export const HELP_CONTENT_BY_ROUTE: Array<{ routePrefix: string; content: HelpCo
       title: 'Search Help',
       overview: 'Run cross-domain searches and navigate to matching records.',
       quickSteps: [
-        'Choose search type and terms.',
+        'Choose search type and enter search terms.',
         'Run search and inspect results.',
         'Open linked records for details.'
       ],
@@ -201,7 +208,7 @@ export const HELP_CONTENT_BY_ROUTE: Array<{ routePrefix: string; content: HelpCo
       title: 'X12 Viewer + Validator Help',
       overview: 'Upload and inspect X12 payloads with validation checks.',
       quickSteps: [
-        'Load an X12 file.',
+        'Load an X12 file or content.',
         'Review parsed segments/elements.',
         'Address validation warnings/errors shown by the tool.'
       ],
@@ -216,7 +223,7 @@ export const HELP_CONTENT_BY_ROUTE: Array<{ routePrefix: string; content: HelpCo
       quickSteps: [
         'Select mode: one pair or multiple folders.',
         'Choose files/folders and optional compare settings.',
-        'Run Compare, then open detail rows for full diff.'
+        'Run Compare, then open detail rows for the full diff.'
       ],
       tips: ['Use ignore fields for known-volatile values like timestamps.']
     }
@@ -229,7 +236,7 @@ export const HELP_CONTENT_BY_ROUTE: Array<{ routePrefix: string; content: HelpCo
       quickSteps: [
         'Load or select the document.',
         'Navigate pages and zoom as needed.',
-        'Return to source screen when review is complete.'
+        'Return to the source screen when review is complete.'
       ],
       tips: ['Use browser zoom controls for quick readability adjustments.']
     }

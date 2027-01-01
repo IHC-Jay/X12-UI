@@ -49,7 +49,7 @@
     <!-- Search row -->
     <div style="display:flex; gap:8px; align-items:center;">
       <input placeholder="Search text..." [(ngModel)]="searchQuery" (keydown.enter)="runSearch()" style="flex:1; min-width:180px;" />
-      <button mat-mini-button (click)="runSearch()" [disabled]="!searchQuery">Search</button>
+      <button mat-mini-button class="search-primary-btn" (click)="runSearch()" [disabled]="!searchQuery">Search</button>
       <button mat-mini-button (click)="prevMatch()" [disabled]="matches.length===0">Prev</button>
       <button mat-mini-button (click)="nextMatch()" [disabled]="matches.length===0">Next</button>
       <span *ngIf="matches.length>0">{{currentMatchIndex+1}}/{{matches.length}}</span>

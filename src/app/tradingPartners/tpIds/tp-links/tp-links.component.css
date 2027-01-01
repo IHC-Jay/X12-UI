@@ -76,9 +76,19 @@ button {
   margin-left :10px;
   width: 100pt;
   border-radius: 4px;
-margin-bottom: 10px;
-border-color: black;
-border-style: groove;
+  margin-bottom: 10px;
+  border-style: solid;
+  border-width: 1px;
+  background-color: #0d6efd;
+  color: #ffffff;
+  border-color: #0d6efd;
+}
+
+button:hover,
+button:active {
+  background-color: #0b5ed7;
+  border-color: #0b5ed7;
+  color: #ffffff;
 }
 
 .btn-act {
@@ -149,9 +159,9 @@ border-style: groove;
 
 :host-context(body.app-theme-dark) .btn-act,
 :host-context(body.app-theme-dark) button {
-  background-color: #e5e7eb !important;
-  color: #111827 !important;
-  border: 1px solid #9ca3af !important;
+  background-color: #0d6efd !important;
+  color: #ffffff !important;
+  border: 1px solid #0d6efd !important;
 }
 
 :host-context(body.app-theme-dark) a.btn-act {
@@ -177,8 +187,9 @@ border-style: groove;
 :host-context(body.app-theme-dark) button:hover,
 :host-context(body.app-theme-dark) .btn-act:active,
 :host-context(body.app-theme-dark) button:active {
-  background-color: #d1d5db !important;
-  color: #111827 !important;
+  background-color: #0b5ed7 !important;
+  border-color: #0b5ed7 !important;
+  color: #ffffff !important;
 }
 
 :host-context(body.app-theme-dark) a.btn-act:hover .mat-icon,

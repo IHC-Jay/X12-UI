@@ -24,6 +24,34 @@ label {
   margin-bottom: 0.5rem;
 }
 
+.btn,
+.btn-primary,
+a.btn,
+a.btn-primary,
+button.btn,
+button.btn-primary {
+  background-color: #0d6efd;
+  color: #ffffff;
+  border: 1px solid #0d6efd;
+}
+
+.btn:hover,
+.btn-primary:hover,
+a.btn:hover,
+a.btn-primary:hover,
+button.btn:hover,
+button.btn-primary:hover,
+.btn:active,
+.btn-primary:active,
+a.btn:active,
+a.btn-primary:active,
+button.btn:active,
+button.btn-primary:active {
+  background-color: #0b5ed7;
+  border-color: #0b5ed7;
+  color: #ffffff;
+}
+
 /* TP Link Add/Edit dark-mode background and contrast */
 :host-context(body.app-theme-dark) body,
 :host-context(body.app-theme-dark) html,
@@ -76,9 +104,9 @@ label {
 :host-context(body.app-theme-dark) .btn,
 :host-context(body.app-theme-dark) .btn-primary,
 :host-context(body.app-theme-dark) a.btn {
-  background-color: #e5e7eb !important;
-  color: #111827 !important;
-  border: 1px solid #9ca3af !important;
+  background-color: #0d6efd !important;
+  color: #ffffff !important;
+  border: 1px solid #0d6efd !important;
 }
 
 :host-context(body.app-theme-dark) button:hover,
@@ -89,8 +117,9 @@ label {
 :host-context(body.app-theme-dark) .btn:active,
 :host-context(body.app-theme-dark) .btn-primary:active,
 :host-context(body.app-theme-dark) a.btn:active {
-  background-color: #d1d5db !important;
-  color: #111827 !important;
+  background-color: #0b5ed7 !important;
+  border-color: #0b5ed7 !important;
+  color: #ffffff !important;
 }
 
 /* Trading Partner title consistency */

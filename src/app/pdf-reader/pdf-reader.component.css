@@ -14,6 +14,21 @@
 }
 .zoom-btn:hover { background: #eee; }
 
+.search-primary-btn {
+	background-color: #0d6efd;
+	color: #ffffff;
+	border: 1px solid #0d6efd;
+}
+
+.search-primary-btn:hover:not([disabled]) {
+	background-color: #0b5ed7;
+	border-color: #0b5ed7;
+}
+
+.search-primary-btn[disabled] {
+	opacity: 0.65;
+}
+
 /* Loading overlay shown when operations take >2s */
 .loading-overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display:flex; flex-direction:column; align-items:center; justify-content:center; background: rgba(255,255,255,0.7); z-index: 30; }
 .loading-bar { width: 60%; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom:8px; }
