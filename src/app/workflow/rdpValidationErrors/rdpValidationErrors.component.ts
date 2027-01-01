@@ -179,7 +179,8 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
    */
   private handleSessionIdParams(searchParams: any) {
     this.ID = '' + (searchParams['ID'] || '');
-    console.log( "ID: " + this.ID +", Transaction ID: "  + searchParams['TransId'] || '');
+    const transactionId = searchParams['TransId'] || '';
+    console.log(`ID: ${this.ID}, Transaction ID: ${transactionId}`);
     this.sessionID = searchParams['sessionID'] || searchParams['SessionID'] || searchParams['SessionId'] || '';
     this.TransactionType = searchParams['TransactionType'];
     this.searchParams = searchParams['searchParams'] || '';
@@ -202,7 +203,7 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
    */
   private handleDefaultParams(searchParams: any) {
     // Defaults to 0 if no query param provided.
-    this.ID = '' + searchParams['ID'] || '0';
+    this.ID = '' + (searchParams['ID'] || '0');
     this.TransactionType = searchParams['TransactionType'];
     this.searchParams = searchParams['searchParams'];
 
@@ -215,7 +216,7 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
     }
 
     console.log('Query params ID: ', this.ID + ', params: ' + this.searchParams);
-    this.getX12("ID=" + this.ID + '&SessionID=');
+    this.getX12();
   }
 
   /**
@@ -243,9 +244,9 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
 }
 
 
-  getX12(searchStr: string = "") {
+  getX12() {
     this.canRenderDetails = false;
-    searchStr = this.buildX12SearchString();
+    const searchStr = this.buildX12SearchString();
     console.log("Call service for " + searchStr);
     this.WfService.fetchRdpCrytalEntries(this.wfMode, searchStr, this.sessionID).subscribe((res: any) => {
       console.log("Call to get RDP Crystal Entries, count: " + Object.keys(res).length);
@@ -556,7 +557,7 @@ export class RdpValidationErrorsComponent implements OnInit, OnDestroy {
  clickChkBox()
  {
   this.checked = !this.checked;
-  this.getX12("ID=" + this.ID +'&SessionID=');
+  this.getX12();
  }
   toWorkFlow()
   {
